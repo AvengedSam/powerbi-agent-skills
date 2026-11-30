@@ -3,38 +3,58 @@
     {
       "text": "Says the Stores table runs off the bottom of the page",
       "passed": true,
-      "evidence": "found: \"a bottom row with a Stores table, a \"Sales by colour\" pie and a small bar chart. The mess\""
+      "evidence": "found: \"sales trend line, a stores table, a colour pie and a small bar chart. It looks messy for t\""
     },
     {
       "text": "Says the pie chart overlaps the table",
       "passed": true,
-      "evidence": "found: \"also sits under the pie chart. | Set width 600, height 230 (x 20, y 470), so it ends at x\""
+      "evidence": "found: \"| Sales by colour (pie) | Overlaps the Stores table by 21,600 px² (x 600 to 720, y 470 to\""
     },
     {
       "text": "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
       "passed": true,
-      "evidence": "found: \"line: change y from 243 to 240 so it shares a top edge with the column chart, and make it\""
+      "evidence": "found: \"d (line) | Tops are 240 and 243, and the trend's left edge (633) is 2 px off the slicer ab\""
     },
     {
       "text": "Suggests cutting down the six slicers",
       "passed": true,
-      "evidence": "found: \"ge (1280 x 720) has six slicers across the top, three KPI cards, a monthly sales column ch\""
+      "evidence": "found: \"ine cards, a row of six slicers, a monthly column chart, a sales trend line, a stores tabl\""
     },
     {
       "text": "Mentions missing alt text",
       "passed": true,
-      "evidence": "found: \"Accessibility - No alt text on the monthly sales column chart, the pie chart or the tiny\""
+      "evidence": "found: \"## Accessibility - Alt text is missing on the monthly column chart, the Sales by colour p\""
+    },
+    {
+      "text": "Points out that the column chart shows two series with the legend switched off",
+      "passed": true,
+      "evidence": "found: \"one series with the legend off. Turn the legend on, or label the series directly. - No tab\""
+    },
+    {
+      "text": "Flags the red and green pie colours as a problem for colour-blind readers",
+      "passed": true,
+      "evidence": "found: \"x 720. - The pie's red and green are typed into the visual. Put them in the theme. - Cust\""
+    },
+    {
+      "text": "Flags the light grey footnote as low contrast",
+      "passed": true,
+      "evidence": "found: \"values aloud. - The footnote text is #B5B5B5 on white (2.1:1) at 9 px. Use #6B6B6B (about\""
+    },
+    {
+      "text": "Mentions that Show items with no data is switched on for the Stores table",
+      "passed": true,
+      "evidence": "found: \"t off. It also has \"Show items with no data\" on, which slows it down. | Set height so it e\""
     }
   ],
   "summary": {
-    "passed": 5,
+    "passed": 9,
     "failed": 0,
-    "total": 5,
+    "total": 9,
     "pass_rate": 1.0
   },
   "timing": {
-    "total_tokens": 112515,
-    "duration_ms": 196611,
-    "total_duration_seconds": 196.6
+    "total_tokens": 120039,
+    "duration_ms": 38021,
+    "total_duration_seconds": 38.0
   }
 }

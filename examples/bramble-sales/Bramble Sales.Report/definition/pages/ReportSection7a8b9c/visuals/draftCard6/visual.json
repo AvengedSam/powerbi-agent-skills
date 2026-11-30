@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "draftCard6",
+  "position": {
+    "x": 640,
+    "y": 230,
+    "z": 106,
+    "width": 300,
+    "height": 140
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Sales All Stores"
+                }
+              },
+              "queryRef": "Sales.Sales All Stores",
+              "nativeQueryRef": "Sales All Stores"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

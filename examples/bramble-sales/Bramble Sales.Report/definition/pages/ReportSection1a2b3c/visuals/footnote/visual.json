@@ -20,7 +20,8 @@
                   {
                     "value": "Source: Bramble ERP, refreshed nightly. Targets are set per store per month.",
                     "textStyle": {
-                      "fontSize": "9px"
+                      "fontSize": "9px",
+                      "color": "#B5B5B5"
                     }
                   }
                 ]

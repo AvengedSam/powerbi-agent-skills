@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "draftCard7",
+  "position": {
+    "x": 950,
+    "y": 230,
+    "z": 107,
+    "width": 300,
+    "height": 140
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Late Shipments"
+                }
+              },
+              "queryRef": "Sales.Late Shipments",
+              "nativeQueryRef": "Late Shipments"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

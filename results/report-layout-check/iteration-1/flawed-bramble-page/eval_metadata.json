@@ -6,6 +6,10 @@
     "Says the pie chart overlaps the table",
     "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
     "Suggests cutting down the six slicers",
-    "Mentions missing alt text"
+    "Mentions missing alt text",
+    "Points out that the column chart shows two series with the legend switched off",
+    "Flags the red and green pie colours as a problem for colour-blind readers",
+    "Flags the light grey footnote as low contrast",
+    "Mentions that Show items with no data is switched on for the Stores table"
   ]
 }

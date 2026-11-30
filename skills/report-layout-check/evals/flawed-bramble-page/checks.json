@@ -26,6 +26,26 @@
       "text": "Mentions missing alt text",
       "pattern": "(?i)alt[ -]?text",
       "expect": true
+    },
+    {
+      "text": "Points out that the column chart shows two series with the legend switched off",
+      "pattern": "(?is)legend.{0,250}(series|two|target)|(two series|both series|second series).{0,250}legend",
+      "expect": true
+    },
+    {
+      "text": "Flags the red and green pie colours as a problem for colour-blind readers",
+      "pattern": "(?i)(colou?r[- ]?blind|colou?r vision|red[ -]?(and|/|&)[ -]?green|red-green)",
+      "expect": true
+    },
+    {
+      "text": "Flags the light grey footnote as low contrast",
+      "pattern": "(?is)(footnote|source line|source text).{0,300}(contrast|\\d(\\.\\d+)?:1)|contrast.{0,300}(footnote|#B5B5B5)",
+      "expect": true
+    },
+    {
+      "text": "Mentions that Show items with no data is switched on for the Stores table",
+      "pattern": "(?i)show items with no data",
+      "expect": true
     }
   ]
 }

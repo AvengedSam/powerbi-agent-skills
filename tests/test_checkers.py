@@ -3,8 +3,10 @@
 Standard library only: python -m unittest discover -s tests -v
 """
 import importlib.util
+import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -90,6 +92,22 @@ class ModelCheckTests(unittest.TestCase):
             with self.subTest(model=model.name):
                 self.assertEqual(star.check(star.load_model(model)), [])
 
+    def test_measures_in_a_dimension_and_disconnected_tables(self):
+        # MOD007 and MOD010 have no planted case in Bramble, so they are checked on a tiny model built here
+        tmdl = sys.modules["tmdl"]          # the shared reader, already imported by the checkers above
+        model = tmdl.Model(folder=ROOT)
+        fact, dim, loose = (tmdl.Table(name=n) for n in ("Fact", "Dim", "Loose"))
+        fact.columns["DimKey"] = tmdl.Column(name="DimKey", table="Fact", data_type="int64", hidden=True)
+        dim.columns["DimKey"] = tmdl.Column(name="DimKey", table="Dim", data_type="int64", hidden=True, is_key=True)
+        dim.measures["Count"] = tmdl.Measure(name="Count", table="Dim", expression="COUNTROWS ( Dim )")
+        loose.columns["Value"] = tmdl.Column(name="Value", table="Loose", data_type="string")
+        model.tables = {t.name: t for t in (fact, dim, loose)}
+        model.relationships = [tmdl.Relationship(name="r", from_table="Fact", from_column="DimKey",
+                                                 to_table="Dim", to_column="DimKey")]
+        found = star.check(model)
+        self.assertIn("Dim", objects_for(found, "MOD007"))
+        self.assertIn("Loose", objects_for(found, "MOD010"))
+
     def test_inactive_relationship_used_by_a_measure_is_fine(self):
         model = star.load_model(TAXI_MODEL)
         inactive = [r for r in model.relationships if not r.active]
@@ -98,12 +116,13 @@ class ModelCheckTests(unittest.TestCase):
 
 
 class LayoutCheckTests(unittest.TestCase):
-    def test_finds_every_planted_problem(self):
+    def test_every_rule_fires_on_the_broken_report(self):
         findings, pages = layout.check_report(BRAMBLE_REPORT)
-        self.assertEqual(pages, 1)
-        self.assertEqual(rules(findings, "error"), {"LAY002"})
-        self.assertTrue({"LAY001", "LAY003", "LAY004", "LAY005", "LAY006", "LAY008", "LAY009", "LAY010"} <= rules(findings))
+        self.assertEqual(pages, 3)
+        self.assertEqual(rules(findings), {f"LAY0{n:02d}" for n in range(1, 27)})
+        self.assertEqual(rules(findings, "error"), {"LAY002", "LAY022"})
         self.assertIn("Stores", objects_for(findings, "LAY002"))
+        self.assertIn("Store[StoreManager]", " ".join(f.message for f in findings if f.rule == "LAY022"))
 
     def test_clean_report_has_no_errors_or_warnings(self):
         findings, pages = layout.check_report(TAXI_REPORT)
@@ -111,9 +130,41 @@ class LayoutCheckTests(unittest.TestCase):
         self.assertEqual(rules(findings, "error") | rules(findings, "warning"), set())
 
     def test_chart_on_a_background_shape_is_not_an_overlap(self):
-        a = layout.Visual("bg", "shape", 0, 0, 500, 500, "", False, "", [])
-        b = layout.Visual("c", "lineChart", 10, 10, 200, 200, "alt", True, "t", [])
+        a = layout.Visual("bg", "shape", 0, 0, 500, 500)
+        b = layout.Visual("c", "lineChart", 10, 10, 200, 200, alt_text="alt", title_text="t")
         self.assertEqual([f for f in layout.check_page("p", 1280, 720, [a, b]) if f.rule == "LAY001"], [])
+
+    def test_contrast_matches_the_wcag_formula(self):
+        self.assertAlmostEqual(layout.contrast("#000000", "#FFFFFF"), 21.0, places=1)
+        self.assertAlmostEqual(layout.contrast("#777777", "#FFFFFF"), 4.48, places=2)
+
+    def test_text_is_judged_against_the_shape_behind_it(self):
+        panel = layout.Visual("panel", "shape", 0, 0, 300, 100, z=1, background="#16305A")
+        text = layout.Visual("t", "textbox", 10, 10, 200, 40, z=2, text_runs=[("#FFFFFF", 14, False)])
+        self.assertEqual([f for f in layout.check_page("p", 1280, 720, [panel, text]) if f.rule == "LAY011"], [])
+        text.text_runs = [("#2B3A55", 14, False)]
+        self.assertEqual(len([f for f in layout.check_page("p", 1280, 720, [panel, text]) if f.rule == "LAY011"]), 1)
+
+    def test_colour_families(self):
+        self.assertEqual(layout.hue_family("#E03C31"), "red")
+        self.assertEqual(layout.hue_family("#9CC9A0"), "green")
+        self.assertEqual(layout.hue_family("#1A9E8A"), "other")      # teal is not the green red-green blindness confuses
+        self.assertEqual(layout.hue_family("#7A7A7A"), "neutral")
+
+    def test_drillthrough_page_with_a_back_button_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "R.Report" / "definition" / "pages" / "p1"
+            (page / "visuals" / "back").mkdir(parents=True)
+            (page / "page.json").write_text(json.dumps({"name": "p1", "displayName": "Details", "width": 1280, "height": 720,
+                                                        "visibility": "HiddenInViewMode",
+                                                        "pageBinding": {"type": "Drillthrough"}}), encoding="utf-8")
+            (page / "visuals" / "back" / "visual.json").write_text(json.dumps({
+                "name": "back", "position": {"x": 10, "y": 10, "z": 1, "width": 100, "height": 40, "tabOrder": 1},
+                "visual": {"visualType": "actionButton", "visualContainerObjects": {"visualLink": [{"properties": {
+                    "show": {"expr": {"Literal": {"Value": "true"}}},
+                    "type": {"expr": {"Literal": {"Value": "'Back'"}}}}}]}}}), encoding="utf-8")
+            findings, _ = layout.check_report(Path(tmp) / "R.Report")
+            self.assertFalse({"LAY015", "LAY016", "LAY017"} & rules(findings))
 
 
 class SkillPackageTests(unittest.TestCase):

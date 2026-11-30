@@ -4,7 +4,7 @@
     "skill_path": "<path/to/skill>",
     "executor_model": "<model-name>",
     "analyzer_model": "<model-name>",
-    "timestamp": "2026-11-30T13:30:36Z",
+    "timestamp": "2026-11-30T13:53:29Z",
     "evals_run": [
       "clean-taxi-report",
       "flawed-bramble-page"
@@ -53,11 +53,11 @@
       "run_number": 1,
       "result": {
         "pass_rate": 1.0,
-        "passed": 5,
+        "passed": 9,
         "failed": 0,
-        "total": 5,
-        "time_seconds": 196.6,
-        "tokens": 112515,
+        "total": 9,
+        "time_seconds": 38.0,
+        "tokens": 120039,
         "tool_calls": 0,
         "errors": 0
       },
@@ -65,27 +65,47 @@
         {
           "text": "Says the Stores table runs off the bottom of the page",
           "passed": true,
-          "evidence": "found: \"a bottom row with a Stores table, a \"Sales by colour\" pie and a small bar chart. The mess\""
+          "evidence": "found: \"sales trend line, a stores table, a colour pie and a small bar chart. It looks messy for t\""
         },
         {
           "text": "Says the pie chart overlaps the table",
           "passed": true,
-          "evidence": "found: \"also sits under the pie chart. | Set width 600, height 230 (x 20, y 470), so it ends at x\""
+          "evidence": "found: \"| Sales by colour (pie) | Overlaps the Stores table by 21,600 px\u00b2 (x 600 to 720, y 470 to\""
         },
         {
           "text": "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
           "passed": true,
-          "evidence": "found: \"line: change y from 243 to 240 so it shares a top edge with the column chart, and make it\""
+          "evidence": "found: \"d (line) | Tops are 240 and 243, and the trend's left edge (633) is 2 px off the slicer ab\""
         },
         {
           "text": "Suggests cutting down the six slicers",
           "passed": true,
-          "evidence": "found: \"ge (1280 x 720) has six slicers across the top, three KPI cards, a monthly sales column ch\""
+          "evidence": "found: \"ine cards, a row of six slicers, a monthly column chart, a sales trend line, a stores tabl\""
         },
         {
           "text": "Mentions missing alt text",
           "passed": true,
-          "evidence": "found: \"Accessibility - No alt text on the monthly sales column chart, the pie chart or the tiny\""
+          "evidence": "found: \"## Accessibility - Alt text is missing on the monthly column chart, the Sales by colour p\""
+        },
+        {
+          "text": "Points out that the column chart shows two series with the legend switched off",
+          "passed": true,
+          "evidence": "found: \"one series with the legend off. Turn the legend on, or label the series directly. - No tab\""
+        },
+        {
+          "text": "Flags the red and green pie colours as a problem for colour-blind readers",
+          "passed": true,
+          "evidence": "found: \"x 720. - The pie's red and green are typed into the visual. Put them in the theme. - Cust\""
+        },
+        {
+          "text": "Flags the light grey footnote as low contrast",
+          "passed": true,
+          "evidence": "found: \"values aloud. - The footnote text is #B5B5B5 on white (2.1:1) at 9 px. Use #6B6B6B (about\""
+        },
+        {
+          "text": "Mentions that Show items with no data is switched on for the Stores table",
+          "passed": true,
+          "evidence": "found: \"t off. It also has \"Show items with no data\" on, which slows it down. | Set height so it e\""
         }
       ],
       "notes": []
@@ -130,12 +150,12 @@
       "configuration": "without_skill",
       "run_number": 1,
       "result": {
-        "pass_rate": 0.8,
+        "pass_rate": 0.44,
         "passed": 4,
-        "failed": 1,
-        "total": 5,
-        "time_seconds": 199.2,
-        "tokens": 109386,
+        "failed": 5,
+        "total": 9,
+        "time_seconds": 37.4,
+        "tokens": 109346,
         "tool_calls": 0,
         "errors": 0
       },
@@ -143,25 +163,45 @@
         {
           "text": "Says the Stores table runs off the bottom of the page",
           "passed": true,
-          "evidence": "found: \"ken 1. **The store table runs off the page.** `storeTable` sits at y=470 and is 270 tall,\""
+          "evidence": "found: \"t's wrong 1. **The table runs off the page.** `storeTable` is at y 470 with height 270, s\""
         },
         {
           "text": "Says the pie chart overlaps the table",
           "passed": true,
-          "evidence": "found: \"oPage. 2. **Visuals overlap each other.** - `colourPie` (x600-900, y450-650) sits on to\""
+          "evidence": "found: \"s cut off. 2. **The pie overlaps two visuals.** `colourPie` (x 600-900, y 450-650) sits on\""
         },
         {
           "text": "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
           "passed": true,
-          "evidence": "found: \"lesByMonth` is at y=240 and 220 tall. `salesTrend` is at y=243 and 200 tall, so the tops a\""
+          "evidence": "found: \"yMonth` starts at y 240 and is 220 tall. `salesTrend` starts at y 243 and is only 200 tall\""
         },
         {
           "text": "Suggests cutting down the six slicers",
           "passed": true,
-          "evidence": "found: \"r row is crowded.** Six slicers (Region, Store, Year, Month, Colour, Customer) take up a f\""
+          "evidence": "found: \"otnote on top), the six slicers are evenly spaced at 10px, and the title position is OK.\""
         },
         {
           "text": "Mentions missing alt text",
+          "passed": false,
+          "evidence": "not found in the review"
+        },
+        {
+          "text": "Points out that the column chart shows two series with the legend switched off",
+          "passed": false,
+          "evidence": "not found in the review"
+        },
+        {
+          "text": "Flags the red and green pie colours as a problem for colour-blind readers",
+          "passed": false,
+          "evidence": "not found in the review"
+        },
+        {
+          "text": "Flags the light grey footnote as low contrast",
+          "passed": false,
+          "evidence": "not found in the review"
+        },
+        {
+          "text": "Mentions that Show items with no data is switched on for the Stores table",
           "passed": false,
           "evidence": "not found in the review"
         }
@@ -178,42 +218,42 @@
         "max": 1.0
       },
       "time_seconds": {
-        "mean": 196.6,
-        "stddev": 0.0,
-        "min": 196.6,
+        "mean": 117.3,
+        "stddev": 112.1471,
+        "min": 38.0,
         "max": 196.6
       },
       "tokens": {
-        "mean": 112159.5,
-        "stddev": 502.7529,
+        "mean": 115921.5,
+        "stddev": 5823.0243,
         "min": 111804,
-        "max": 112515
+        "max": 120039
       }
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.735,
-        "stddev": 0.0919,
-        "min": 0.67,
-        "max": 0.8
+        "mean": 0.555,
+        "stddev": 0.1626,
+        "min": 0.44,
+        "max": 0.67
       },
       "time_seconds": {
-        "mean": 222.35,
-        "stddev": 32.739,
-        "min": 199.2,
+        "mean": 141.45,
+        "stddev": 147.1489,
+        "min": 37.4,
         "max": 245.5
       },
       "tokens": {
-        "mean": 122517.5,
-        "stddev": 18570.7454,
-        "min": 109386,
+        "mean": 122497.5,
+        "stddev": 18599.0297,
+        "min": 109346,
         "max": 135649
       }
     },
     "delta": {
-      "pass_rate": "+0.27",
-      "time_seconds": "-25.8",
-      "tokens": "-10358"
+      "pass_rate": "+0.44",
+      "time_seconds": "-24.1",
+      "tokens": "-6576"
     }
   },
   "notes": []

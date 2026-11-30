@@ -9,9 +9,9 @@ A reviewer with a checklist misses less than one without, so this skill gives yo
 
 ## Steps
 
-1. **Find the model.** You want the folder that has `definition/tables/*.tmdl` inside it. If the user points at a `.pbip` file, the model is the `*.SemanticModel` folder next to it.
+1. Find the model. You want the folder that has `definition/tables/*.tmdl` inside it. If the user points at a `.pbip` file, the model is the `*.SemanticModel` folder next to it.
 
-2. **Run the checker** (Python 3.10 or later, nothing to install):
+2. Run the checker (Python 3.10 or later, nothing to install):
 
    ```
    python scripts/dax_lint.py "<path to the SemanticModel folder>" --format json
@@ -19,16 +19,16 @@ A reviewer with a checklist misses less than one without, so this skill gives yo
 
    Rule IDs (DAX001 and so on) are explained in `references/rules.md`, with the reason behind each rule and the usual fix. Read the entries for the rules that fired.
 
-3. **Open each flagged measure in its .tmdl file and read it in full** before deciding anything. Some findings are fine in context:
+3. Open each flagged measure in its .tmdl file and read it in full before deciding anything. Some findings are fine in context:
    - FILTER over a whole table is the right tool when the condition compares two columns of the same row (ship date minus order date, for example). Say so and move on, or suggest a calculated column if it runs on a big fact table.
    - Division by a number literal is already skipped by the script, but division by something that can never be zero (a COUNTROWS of a calendar, say) is also fine.
    - Measures that return text or colours don't need a format string.
 
-4. **Look for what the script can't see.** Ratios that are summed instead of divided at the total level, ALL or REMOVEFILTERS that make a measure ignore slicers the user expects it to respect, time intelligence that needs a contiguous date range, and names that a business user would misread. These are usually the findings people thank you for.
+4. Look for what the script can't see. Ratios that are summed instead of divided at the total level, ALL or REMOVEFILTERS that make a measure ignore slicers the user expects it to respect, time intelligence that needs a contiguous date range, and names that a business user would misread. These are usually the findings people thank you for.
 
-5. **Write the review** in the format below. For every real problem show the current DAX and a corrected version. Keep the measure name, display folder and format string unless one of those is the problem.
+5. Write the review in the format below. For every real problem show the current DAX and a corrected version. Keep the measure name, display folder and format string unless one of those is the problem.
 
-6. **Only change files if the user asks you to apply the fixes.** Then edit just the expression lines in the .tmdl file, keep the tab indentation exactly as it is (TMDL is indentation-sensitive), and run the checker again to show the finding is gone.
+6. Only change files if the user asks you to apply the fixes. Then edit just the expression lines in the .tmdl file, keep the tab indentation exactly as it is (TMDL is indentation-sensitive), and run the checker again to show the finding is gone.
 
 ## Review format
 

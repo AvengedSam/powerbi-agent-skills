@@ -9,9 +9,9 @@ Most report problems that look like DAX problems are model problems: a relations
 
 ## Steps
 
-1. **Find the model.** The folder with `definition/tables/*.tmdl` and `definition/relationships.tmdl`. For a `.pbip` file, it's the `*.SemanticModel` folder next to it.
+1. Find the model. The folder with `definition/tables/*.tmdl` and `definition/relationships.tmdl`. For a `.pbip` file, it's the `*.SemanticModel` folder next to it.
 
-2. **Run the checker** (Python 3.10 or later, nothing to install):
+2. Run the checker (Python 3.10 or later, nothing to install):
 
    ```
    python scripts/model_check.py "<path to the SemanticModel folder>" --format json
@@ -19,17 +19,17 @@ Most report problems that look like DAX problems are model problems: a relations
 
    It lists the tables it takes to be facts and dimensions, then findings with rule IDs (MOD001 and so on). `references/rules.md` explains each rule and the usual fix.
 
-3. **Check its reading of the model.** The script calls a table a fact if it sits on the many side of a relationship. Look at the table names, the columns and the measures and say whether you agree. A factless fact, a bridge table or a dimension that has been snowflaked can all fool it.
+3. Check its reading of the model. The script calls a table a fact if it sits on the many side of a relationship. Look at the table names, the columns and the measures and say whether you agree. A factless fact, a bridge table or a dimension that has been snowflaked can all fool it.
 
-4. **Read `relationships.tmdl` and the table files for anything flagged,** and look for what the script can't see:
+4. Read `relationships.tmdl` and the table files for anything flagged, and look for what the script can't see:
    - Facts at different grains (daily sales and monthly targets) joined straight to each other or to the wrong level of a dimension.
    - Role-playing dimensions (order date and ship date) handled with inactive relationships, and whether the measures that need them use USERELATIONSHIP.
    - Descriptive text sitting on the fact that belongs in a dimension, or a dimension so wide it should be split.
    - Columns users will look for that aren't there (month names without a sort order, for example).
 
-5. **Write the review** in the format below. For each change, say what to do in the model (Power Query step, relationship setting, column property) and what it fixes for the people using the reports.
+5. Write the review in the format below. For each change, say what to do in the model (Power Query step, relationship setting, column property) and what it fixes for the people using the reports.
 
-6. **Only change files if the user asks.** Relationship and column property changes are safe to script in TMDL. Anything that changes a table's columns or source query needs a refresh to test, so say that.
+6. Only change files if the user asks. Relationship and column property changes are safe to script in TMDL. Anything that changes a table's columns or source query needs a refresh to test, so say that.
 
 ## Review format
 

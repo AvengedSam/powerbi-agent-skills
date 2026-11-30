@@ -6,7 +6,7 @@ Three agent skills for reviewing Power BI projects saved in the PBIP format (a T
 |---|---|---|
 | [dax-review](skills/dax-review/SKILL.md) | Measures and calculated columns: division without DIVIDE, IFERROR, FILTER over whole tables, EARLIER, time intelligence without a date table, missing formats and descriptions | `dax_lint.py`, 11 rules |
 | [star-schema-review](skills/star-schema-review/SKILL.md) | Model design: both-way and many-to-many relationships, snowflakes, text keys, the date table, auto date/time, visible keys, implicit measures | `model_check.py`, 12 rules |
-| [report-layout-check](skills/report-layout-check/SKILL.md) | Report pages: overlaps, visuals off the page, edges that nearly line up, uneven gaps, cramped charts, too many slicers, alt text, small text | `layout_check.py`, 10 rules |
+| [report-layout-check](skills/report-layout-check/SKILL.md) | Reports: overlaps, off-page and misaligned visuals, uneven gaps, crowded pages, alt text, text contrast, tab order, red and green together, drillthrough pages with no way back, unreachable hidden pages, fields missing from the model, show items with no data, off-theme colours | `layout_check.py`, 26 rules |
 
 ## How they work
 
@@ -26,13 +26,15 @@ I ran each test case twice on the same model (Claude Sonnet, through Claude Code
 | dax-review | clean taxi measures | 3/3 | 3/3 |
 | star-schema-review | broken Bramble model | 5/5 | 5/5 |
 | star-schema-review | clean hotel model | 3/3 | 3/3 |
-| report-layout-check | messy Bramble page | 5/5 | 4/5 |
+| report-layout-check | messy Bramble page | 9/9 | 4/9 |
 | report-layout-check | clean taxi report | 3/3 | 2/3 |
-| Total | | 25/25 | 23/25 |
+| Total | | 29/29 | 23/29 |
 
-To be honest about it, the gap is small. A good model already finds most planted problems when it reads the TMDL carefully. In these runs the difference was on the report checks: without the skill, the model never mentioned alt text on either page. The other thing I noticed is that the DAX and model reviews written with the skill also listed the findings they had checked and decided to leave alone, with the reason. None of the reviews without the skill did that, and it's the part that tells you the reviewer actually looked.
+For DAX and model design there was no gap. A good model already finds the planted problems when it reads the TMDL carefully. The one difference there is that the reviews written with the skill also listed the findings they had checked and decided to leave alone, with the reason. None of the reviews without the skill did that, and it's the part that tells you the reviewer actually looked.
 
-I'd expect the skill to matter more on bigger models with hundreds of measures, where reading every line isn't realistic and the checker's list is what keeps the review complete, and on smaller, cheaper models. Six cases is a small test, so I'm not claiming more than the table shows.
+Reports are where the skill earns its place. Without it, the model looked at the messy page the way a person would, at positions and overlaps, and missed everything you only catch with a checklist: missing alt text, a two-series chart with no legend, red and green in the same pie, a footnote at 2.1:1 contrast, and "show items with no data" left on. With the skill it caught all of them and gave a replacement colour with its contrast ratio.
+
+The report skill went from 10 to 26 rules after the first round, so I re-ran the messy-page case for both configurations on the updated example. The clean taxi case wasn't re-run because the checker gives the same output for it. Six cases is still a small test, so I'm not claiming more than the table shows.
 
 The recorded runs, with the review each one wrote, are in [results/](results/). The checks that score them are in each case's `checks.json`, and [tools/grade_runs.py](tools/grade_runs.py) does the grading.
 
@@ -58,7 +60,7 @@ Add `--format json` for machine-readable output, or `--fail-on warning` to use o
 
 ## Examples
 
-- `examples/bramble-sales` is a made-up outdoor retailer, broken on purpose. Every rule fires at least once.
+- `examples/bramble-sales` is a made-up outdoor retailer, broken on purpose: a model, and a three-page report with a drillthrough page and an old draft. Every DAX and report rule fires on it at least once. Two model rules (measures in a dimension, disconnected tables) don't have a planted case there, so the tests check those on a tiny model built in code.
 - `examples/nyc-taxi` and `examples/hotel-bookings` are copies of the models from my [NYC taxi](https://github.com/AvengedSam/Uber_Data_Analytics) and [hotel bookings](https://github.com/AvengedSam/Hotel-Booking-Analytics) projects. They are the clean cases: a good review of these should be short.
 
 ## Tests and evals

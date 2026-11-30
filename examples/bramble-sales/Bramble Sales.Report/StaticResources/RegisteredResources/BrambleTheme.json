@@ -1,0 +1,13 @@
+{
+  "name": "Bramble",
+  "dataColors": [
+    "#2F6B4F",
+    "#C98A2B",
+    "#5A7FA6",
+    "#8E5B8A",
+    "#7A7A7A"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#222222",
+  "tableAccent": "#2F6B4F"
+}
