@@ -1,0 +1,421 @@
+/// One row per booking that survived cleaning (119,208). A booking counts as cancelled when it was cancelled or the guest did not show up.
+table Bookings
+
+	/// Number of bookings.
+	measure Bookings = COUNTROWS ( Bookings )
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Bookings that were cancelled or ended as a no-show.
+	measure 'Cancelled Bookings' = SUM ( Bookings[is_canceled] )
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Bookings where the guest stayed.
+	measure 'Kept Bookings' = [Bookings] - [Cancelled Bookings]
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Share of bookings that were cancelled or ended as a no-show.
+	measure 'Cancellation Rate' = DIVIDE ( [Cancelled Bookings], [Bookings] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Volume
+
+	/// Bookings where the guest neither cancelled nor arrived.
+	measure 'No-Shows' = CALCULATE ( [Bookings], KEEPFILTERS ( 'Booking Status'[Booking Status] = "No-Show" ) )
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Cancellations as a share of all cancellations in the visual, so the rows of a table add up to 100%.
+	measure 'Share of Cancellations' = DIVIDE ( [Cancelled Bookings], CALCULATE ( [Cancelled Bookings], ALLSELECTED () ) )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Volume
+
+	/// Cancellation rate at the city hotel, whatever the hotel filter says, for side-by-side comparison.
+	measure 'City Hotel Cancellation Rate' = CALCULATE ( [Cancellation Rate], Hotel[Hotel] = "City Hotel" )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Volume
+
+	/// Cancellation rate at the resort hotel, whatever the hotel filter says, for side-by-side comparison.
+	measure 'Resort Hotel Cancellation Rate' = CALCULATE ( [Cancellation Rate], Hotel[Hotel] = "Resort Hotel" )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Volume
+
+	/// Cancellation rate of bookings with a non-refundable deposit.
+	measure 'Non-Refundable Cancellation Rate' = CALCULATE ( [Cancellation Rate], KEEPFILTERS ( 'Deposit Type'[Deposit Type] = "Non Refund" ) )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Volume
+
+	/// Average daily rate in euros across all bookings, kept or cancelled.
+	measure 'Average Daily Rate' = AVERAGE ( Bookings[adr] )
+		formatString: €#,0.0
+		displayFolder: Price
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING"]}
+
+	/// Average daily rate of bookings where the guest stayed.
+	measure 'Kept Average Daily Rate' = CALCULATE ( [Average Daily Rate], KEEPFILTERS ( Bookings[is_canceled] = 0 ) )
+		formatString: €#,0.0
+		displayFolder: Price
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING"]}
+
+	/// Average daily rate of bookings that were cancelled.
+	measure 'Cancelled Average Daily Rate' = CALCULATE ( [Average Daily Rate], KEEPFILTERS ( Bookings[is_canceled] = 1 ) )
+		formatString: €#,0.0
+		displayFolder: Price
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING"]}
+
+	/// Average daily rate over every date in the current selection; drawn as a flat reference line on monthly charts.
+	measure 'Period Average Daily Rate' = CALCULATE ( [Average Daily Rate], ALLSELECTED ( 'Date' ) )
+		formatString: €#,0.0
+		displayFolder: Price
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING"]}
+
+	/// Nights stayed on bookings where the guest arrived.
+	measure 'Kept Room Nights' = CALCULATE ( SUM ( Bookings[nights] ), KEEPFILTERS ( Bookings[is_canceled] = 0 ) )
+		formatString: #,0
+		displayFolder: Price
+
+	/// Daily rate times nights for stays that happened, in euros.
+	measure 'Kept Stay Value' = CALCULATE ( SUM ( Bookings[stay_value] ), KEEPFILTERS ( Bookings[is_canceled] = 0 ) )
+		formatString: €#,0
+		displayFolder: Price
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING"]}
+
+	/// Daily rate times nights for stays that were cancelled: the room value that did not arrive.
+	measure 'Cancelled Stay Value' = CALCULATE ( SUM ( Bookings[stay_value] ), KEEPFILTERS ( Bookings[is_canceled] = 1 ) )
+		formatString: €#,0
+		displayFolder: Price
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING"]}
+
+	/// Average days between booking and arrival.
+	measure 'Average Lead Time' = AVERAGE ( Bookings[lead_time_days] )
+		formatString: #,0
+		displayFolder: Guests
+
+	/// Median days between booking and arrival.
+	measure 'Median Lead Time' = MEDIAN ( Bookings[lead_time_days] )
+		formatString: #,0
+		displayFolder: Guests
+
+	/// Average nights per stay, for bookings where the guest arrived.
+	measure 'Average Stay Nights' = CALCULATE ( AVERAGE ( Bookings[nights] ), KEEPFILTERS ( Bookings[is_canceled] = 0 ) )
+		formatString: #,0.0
+		displayFolder: Guests
+
+	/// Average adults, children and babies per booking.
+	measure 'Average Party Size' = AVERAGE ( Bookings[guests] )
+		formatString: #,0.0
+		displayFolder: Guests
+
+	/// Share of bookings made by guests who had stayed before.
+	measure 'Repeat Guest Share' = DIVIDE ( CALCULATE ( [Bookings], KEEPFILTERS ( 'Guest Type'[Guest Type] = "Repeat" ) ), [Bookings] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Guests
+
+	/// Number of guest countries.
+	measure Countries = DISTINCTCOUNT ( Bookings[country_id] )
+		formatString: #,0
+		displayFolder: Guests
+
+	/// Share of bookings from guests living in Portugal, where both hotels are.
+	measure 'Portugal Share of Bookings' = DIVIDE ( CALCULATE ( [Bookings], KEEPFILTERS ( Country[Country Code] = "PRT" ) ), [Bookings] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Guests
+
+	/// Cancellation rate minus the rate for everything in the visual, in percentage points.
+	measure 'Rate vs Average' = [Cancellation Rate] - CALCULATE ( [Cancellation Rate], ALLSELECTED () )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Comparison
+
+	/// The gap to the average as a chip label, for example "↑ 24.0 pts".
+	measure 'Rate vs Average Label' =
+			VAR Gap = [Rate vs Average]
+			RETURN
+			    IF ( ISBLANK ( Gap ), BLANK (), IF ( Gap > 0, "↑ ", "↓ " ) & FORMAT ( ABS ( Gap ) * 100, "0.0" ) & " pts" )
+		displayFolder: Comparison
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Chip background: red when cancellations run above the average, green when below.
+	measure 'Rate vs Average Colour' = IF ( [Rate vs Average] > 0, "#FDE7E4", "#DFF3EC" )
+		displayFolder: Comparison
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Bookings change, January to August 2017 against the same months of 2016 (the only like-for-like window in the data).
+	measure 'Bookings Change' =
+			VAR Value2017 = CALCULATE ( [Bookings], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2017, 'Date'[Month Number] <= 8 )
+			VAR Value2016 = CALCULATE ( [Bookings], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2016, 'Date'[Month Number] <= 8 )
+			RETURN
+			    DIVIDE ( Value2017 - Value2016, Value2016 )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: KPI Change
+
+	/// Chip text for the bookings card, for example "↑ 8.1% vs 2016".
+	measure 'Bookings Change Label' = IF ( [Bookings Change] >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( [Bookings Change] ), "0.0%" ) & " vs 2016"
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Chip background for the bookings card: green when bookings grew, red when they fell.
+	measure 'Bookings Change Colour' = IF ( [Bookings Change] >= 0, "#DFF3EC", "#FDE7E4" )
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Cancellation rate change in percentage points, January to August 2017 against the same months of 2016.
+	measure 'Cancellation Rate Change' =
+			VAR Value2017 = CALCULATE ( [Cancellation Rate], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2017, 'Date'[Month Number] <= 8 )
+			VAR Value2016 = CALCULATE ( [Cancellation Rate], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2016, 'Date'[Month Number] <= 8 )
+			RETURN
+			    Value2017 - Value2016
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: KPI Change
+
+	/// Chip text for the cancellation rate card, in percentage points.
+	measure 'Cancellation Rate Change Label' = IF ( [Cancellation Rate Change] >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( [Cancellation Rate Change] ) * 100, "0.0" ) & " pts vs 2016"
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Rising cancellations are bad news, so up is red here.
+	measure 'Cancellation Rate Change Colour' = IF ( [Cancellation Rate Change] > 0, "#FDE7E4", "#DFF3EC" )
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Average daily rate change, January to August 2017 against the same months of 2016.
+	measure 'Average Daily Rate Change' =
+			VAR Value2017 = CALCULATE ( [Average Daily Rate], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2017, 'Date'[Month Number] <= 8 )
+			VAR Value2016 = CALCULATE ( [Average Daily Rate], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2016, 'Date'[Month Number] <= 8 )
+			RETURN
+			    DIVIDE ( Value2017 - Value2016, Value2016 )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: KPI Change
+
+	/// Chip text for the average daily rate card.
+	measure 'Average Daily Rate Change Label' = IF ( [Average Daily Rate Change] >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( [Average Daily Rate Change] ), "0.0%" ) & " vs 2016"
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Chip background for the average daily rate card: green when the rate rose.
+	measure 'Average Daily Rate Change Colour' = IF ( [Average Daily Rate Change] >= 0, "#DFF3EC", "#FDE7E4" )
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Average lead time change in days, January to August 2017 against the same months of 2016.
+	measure 'Average Lead Time Change' =
+			VAR Value2017 = CALCULATE ( [Average Lead Time], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2017, 'Date'[Month Number] <= 8 )
+			VAR Value2016 = CALCULATE ( [Average Lead Time], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2016, 'Date'[Month Number] <= 8 )
+			RETURN
+			    Value2017 - Value2016
+		formatString: #,0
+		displayFolder: KPI Change
+
+	/// Chip text for the lead time card, in days.
+	measure 'Average Lead Time Change Label' = IF ( [Average Lead Time Change] >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( [Average Lead Time Change] ), "0" ) & " days vs 2016"
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Longer lead times carry more cancellations, so up is amber rather than green.
+	measure 'Average Lead Time Change Colour' = IF ( [Average Lead Time Change] > 0, "#FCEFD6", "#DFF3EC" )
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Repeat guest share change in percentage points, January to August 2017 against the same months of 2016.
+	measure 'Repeat Guest Share Change' =
+			VAR Value2017 = CALCULATE ( [Repeat Guest Share], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2017, 'Date'[Month Number] <= 8 )
+			VAR Value2016 = CALCULATE ( [Repeat Guest Share], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2016, 'Date'[Month Number] <= 8 )
+			RETURN
+			    Value2017 - Value2016
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: KPI Change
+
+	/// Chip text for the repeat guest card, in percentage points.
+	measure 'Repeat Guest Share Change Label' = IF ( [Repeat Guest Share Change] >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( [Repeat Guest Share Change] ) * 100, "0.0" ) & " pts vs 2016"
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Chip background for the repeat guest card: green when the share grew.
+	measure 'Repeat Guest Share Change Colour' = IF ( [Repeat Guest Share Change] >= 0, "#DFF3EC", "#FDE7E4" )
+		displayFolder: KPI Change
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	column hotel_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: hotel_id
+
+	column arrival_date_key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: arrival_date_key
+
+	/// Days between booking and arrival.
+	column lead_time_days
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: lead_time_days
+
+	column lead_band_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: lead_band_id
+
+	/// 1 when the booking was cancelled or ended as a no-show, otherwise 0.
+	column is_canceled
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: is_canceled
+
+	column status_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: status_id
+
+	/// Weekend plus week nights booked.
+	column nights
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: nights
+
+	/// Adults, children and babies on the booking.
+	column guests
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: guests
+
+	column country_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: country_id
+
+	column market_segment_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: market_segment_id
+
+	column distribution_channel_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: distribution_channel_id
+
+	column deposit_type_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: deposit_type_id
+
+	column customer_type_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: customer_type_id
+
+	column guest_type_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: guest_type_id
+
+	column requests_band_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: requests_band_id
+
+	/// Average daily rate in euros: the room revenue of the stay divided by its nights.
+	column adr
+		dataType: decimal
+		isHidden
+		isAvailableInMdx: false
+		formatString: €#,0.00
+		summarizeBy: none
+		sourceColumn: adr
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING"]}
+
+	/// Daily rate times nights, in euros.
+	column stay_value
+		dataType: decimal
+		isHidden
+		isAvailableInMdx: false
+		formatString: €#,0.00
+		summarizeBy: none
+		sourceColumn: stay_value
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING"]}
+
+	partition Bookings = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("fact_booking.csv.gz"),
+				    // Keys and the amounts the measures use; booking_id and booking_changes stay in the file for other work.
+				    Selected = Table.SelectColumns(
+				        Source,
+				        {"hotel_id", "arrival_date_key", "lead_time_days", "lead_band_id", "is_canceled", "status_id", "nights",
+				         "guests", "country_id", "market_segment_id", "distribution_channel_id", "deposit_type_id", "customer_type_id",
+				         "guest_type_id", "requests_band_id", "adr", "stay_value"}
+				    ),
+				    Typed = Table.TransformColumnTypes(
+				        Selected,
+				        {
+				            {"hotel_id", Int64.Type}, {"arrival_date_key", Int64.Type}, {"lead_time_days", Int64.Type},
+				            {"lead_band_id", Int64.Type}, {"is_canceled", Int64.Type}, {"status_id", Int64.Type},
+				            {"nights", Int64.Type}, {"guests", Int64.Type}, {"country_id", Int64.Type}, {"market_segment_id", Int64.Type},
+				            {"distribution_channel_id", Int64.Type}, {"deposit_type_id", Int64.Type}, {"customer_type_id", Int64.Type},
+				            {"guest_type_id", Int64.Type}, {"requests_band_id", Int64.Type}, {"adr", Currency.Type}, {"stay_value", Currency.Type}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

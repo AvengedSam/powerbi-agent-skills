@@ -1,0 +1,30 @@
+/// Market segment the booking came from, as coded by the hotels.
+table 'Market Segment'
+
+	column market_segment_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: market_segment_id
+
+	/// Online TA, Offline TA/TO, Groups, Direct, Corporate and so on. TA means travel agent, TO tour operator.
+	column 'Market Segment'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: market_segment
+
+	partition 'Market Segment' = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_market_segment.csv"),
+				    Selected = Table.SelectColumns(Source, {"market_segment_id", "market_segment"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"market_segment_id", Int64.Type}, {"market_segment", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

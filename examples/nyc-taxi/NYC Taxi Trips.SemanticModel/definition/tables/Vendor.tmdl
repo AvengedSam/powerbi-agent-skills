@@ -1,0 +1,29 @@
+/// The company that supplied the taxi meter technology.
+table Vendor
+
+	column vendor_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+	/// Meter technology provider.
+	column Vendor
+		dataType: string
+		summarizeBy: none
+		sourceColumn: vendor
+
+	partition Vendor = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_vendor.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {{"vendor_id", Int64.Type}, {"vendor", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

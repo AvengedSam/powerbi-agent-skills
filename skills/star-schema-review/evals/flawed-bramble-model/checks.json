@@ -1,0 +1,31 @@
+{
+  "output": "review.md",
+  "example": "examples/bramble-sales/Bramble Sales.SemanticModel",
+  "checks": [
+    {
+      "text": "Flags the both-direction relationship between Sales and Customer",
+      "pattern": "(?is)(both|bi-?direction).{0,300}customer|customer.{0,300}(both|bi-?direction)",
+      "expect": true
+    },
+    {
+      "text": "Flags the many-to-many between Targets and Store",
+      "pattern": "(?is)many-to-many.{0,300}(targets|store)|(targets|store).{0,300}many-to-many",
+      "expect": true
+    },
+    {
+      "text": "Says the Product, Subcategory, Category chain should be flattened",
+      "pattern": "(?is)(snowflake|flatten).{0,400}(subcategory|category)|(subcategory|category).{0,400}(snowflake|flatten)",
+      "expect": true
+    },
+    {
+      "text": "Says a calendar must be marked as the date table",
+      "pattern": "(?i)mark(ed|ing)?\\s+(it\\s+|the\\s+)?`?\\w+`?\\s+as\\s+(the\\s+|a\\s+)?date table|marked as (the |a )?date table",
+      "expect": true
+    },
+    {
+      "text": "Notes that the inactive ShipDate relationship is not used by any measure",
+      "pattern": "(?is)ship ?date.{0,300}(inactive|userelationship)|(inactive|userelationship).{0,300}ship ?date",
+      "expect": true
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+relationship b91d638e-3e2c-4090-aaf7-271294181791
+	fromColumn: Bookings.arrival_date_key
+	toColumn: Date.date_key
+
+relationship 56903550-9668-4825-b1f2-0ad3d411b5c4
+	fromColumn: Bookings.hotel_id
+	toColumn: Hotel.hotel_id
+
+relationship 9b0387af-4dd0-42a4-bc33-6953de582f54
+	fromColumn: Bookings.country_id
+	toColumn: Country.country_id
+
+relationship a32939d1-cb60-49e5-a618-09f5e3201bf3
+	fromColumn: Bookings.market_segment_id
+	toColumn: 'Market Segment'.market_segment_id
+
+relationship 27eb4ffb-4b66-43ba-9d62-945fc8b0b751
+	fromColumn: Bookings.distribution_channel_id
+	toColumn: 'Distribution Channel'.distribution_channel_id
+
+relationship f24ddb82-7c62-453d-8856-24a39b205de2
+	fromColumn: Bookings.deposit_type_id
+	toColumn: 'Deposit Type'.deposit_type_id
+
+relationship 95398098-6410-4484-8661-efc7481f52d1
+	fromColumn: Bookings.customer_type_id
+	toColumn: 'Customer Type'.customer_type_id
+
+relationship 367cbb55-04e0-4c09-a74b-e2c80b6983db
+	fromColumn: Bookings.guest_type_id
+	toColumn: 'Guest Type'.guest_type_id
+
+relationship ea292fc2-3d6d-47de-9690-a60cacf5cf31
+	fromColumn: Bookings.lead_band_id
+	toColumn: 'Lead Time Band'.lead_band_id
+
+relationship f1a57320-b563-464a-aebf-da42e1bbaf44
+	fromColumn: Bookings.requests_band_id
+	toColumn: 'Special Requests'.requests_band_id
+
+relationship 6ef4b77d-56cc-47dc-b171-79a35f181ea6
+	fromColumn: Bookings.status_id
+	toColumn: 'Booking Status'.status_id
+

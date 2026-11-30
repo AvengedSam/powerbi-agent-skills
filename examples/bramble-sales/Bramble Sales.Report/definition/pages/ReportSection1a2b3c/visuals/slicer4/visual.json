@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "slicer4",
+  "position": {
+    "x": 840,
+    "y": 60,
+    "z": 104,
+    "width": 195,
+    "height": 56
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Product"
+                    }
+                  },
+                  "Property": "Colour"
+                }
+              },
+              "queryRef": "Product.Colour",
+              "nativeQueryRef": "Colour"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

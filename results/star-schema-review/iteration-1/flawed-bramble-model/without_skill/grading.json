@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Flags the both-direction relationship between Sales and Customer",
+      "passed": true,
+      "evidence": "found: \"number. ## Why the customer slicer does weird things `Sales.CustomerKey -> Customer.Cust\""
+    },
+    {
+      "text": "Flags the many-to-many between Targets and Store",
+      "passed": true,
+      "evidence": "found: \"cific problems: the Targets table and the Customer relationship. ## Why totals by store g\""
+    },
+    {
+      "text": "Says the Product, Subcategory, Category chain should be flattened",
+      "passed": true,
+      "evidence": "found: \"it), and Product is snowflaked through Subcategory and Category. Your two symptoms come fr\""
+    },
+    {
+      "text": "Says a calendar must be marked as the date table",
+      "passed": true,
+      "evidence": "found: \"dar is thin and not marked as a date table**: only Date, Year and Month (Month is text wit\""
+    },
+    {
+      "text": "Notes that the inactive ShipDate relationship is not used by any measure",
+      "passed": true,
+      "evidence": "found: \"ring all dates. - **Inactive ShipDate relationship**: fine as a role-playing date, but no\""
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_tokens": 109341,
+    "duration_ms": 152218,
+    "total_duration_seconds": 152.2
+  }
+}

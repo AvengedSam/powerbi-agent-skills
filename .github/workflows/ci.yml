@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checker tests and recorded eval grades
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Run the checker scripts against the example projects
+        run: python -m unittest discover -s tests -v
+      - name: Re-grade the recorded eval runs and compare with the committed grades
+        run: python tools/grade_runs.py --verify

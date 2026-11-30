@@ -1,0 +1,29 @@
+/// TLC rate codes: the tariff the meter applied.
+table 'Rate Code'
+
+	column rate_code_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: rate_code_id
+
+	/// Standard rate, JFK flat fare, Newark, negotiated fare and so on.
+	column 'Rate Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rate_code
+
+	partition 'Rate Code' = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_rate_code.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {{"rate_code_id", Int64.Type}, {"rate_code", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

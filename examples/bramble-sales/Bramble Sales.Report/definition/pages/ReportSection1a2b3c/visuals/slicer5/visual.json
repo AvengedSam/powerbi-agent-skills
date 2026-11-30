@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "slicer5",
+  "position": {
+    "x": 1045,
+    "y": 60,
+    "z": 105,
+    "width": 195,
+    "height": 56
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Customer"
+                    }
+                  },
+                  "Property": "CustomerName"
+                }
+              },
+              "queryRef": "Customer.CustomerName",
+              "nativeQueryRef": "CustomerName"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

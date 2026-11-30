@@ -1,0 +1,31 @@
+table Targets
+
+	/// Sales target for the selection.
+	measure 'Sales Target' = SUM ( Targets[Target] )
+		formatString: #,0
+
+	column StoreName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: StoreName
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+
+	column Target
+		dataType: decimal
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: Target
+	partition Targets = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("sql.example.com", "Bramble"),
+				    Data = Source{[Schema = "dbo", Item = "FactTargets"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

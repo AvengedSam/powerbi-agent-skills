@@ -1,0 +1,30 @@
+/// Number of special requests made with the booking (twin bed, high floor and so on).
+table 'Special Requests'
+
+	column requests_band_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: requests_band_id
+
+	/// None, 1, 2 or 3 or more.
+	column 'Special Requests'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: requests_band
+		sortByColumn: requests_band_id
+
+	partition 'Special Requests' = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_requests_band.csv"),
+				    Selected = Table.SelectColumns(Source, {"requests_band_id", "requests_band"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"requests_band_id", Int64.Type}, {"requests_band", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

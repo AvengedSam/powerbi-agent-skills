@@ -1,0 +1,11 @@
+{
+  "eval_name": "flawed-bramble-page",
+  "prompt": "the sales overview page in the bramble report looks messy and i can't put my finger on why. can you check it and tell me what to move? report is in Bramble Sales.Report\r\n\r\nInput files: Bramble Sales.Report",
+  "assertions": [
+    "Says the Stores table runs off the bottom of the page",
+    "Says the pie chart overlaps the table",
+    "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
+    "Suggests cutting down the six slicers",
+    "Mentions missing alt text"
+  ]
+}

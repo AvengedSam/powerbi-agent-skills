@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "Identifies Bookings as the single fact table",
+      "passed": true,
+      "evidence": "found: \"ema.** There is one fact table, `Bookings`, at one row per booking (119,208 rows). It has\""
+    },
+    {
+      "text": "States there are no serious design problems",
+      "passed": true,
+      "evidence": "found: \"del **Verdict: the design is sound and ready to hand over.** I found no structural proble\""
+    },
+    {
+      "text": "Does not claim the model lacks a marked date table",
+      "passed": true,
+      "evidence": "not present, as expected"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_tokens": 121993,
+    "duration_ms": 178742,
+    "total_duration_seconds": 178.7
+  }
+}

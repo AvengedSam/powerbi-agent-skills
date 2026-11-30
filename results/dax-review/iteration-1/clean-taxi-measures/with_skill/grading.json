@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "States there are no serious problems with the measures",
+      "passed": true,
+      "evidence": "found: \"sures, and there is nothing you need to change before publishing. The checker found no iss\""
+    },
+    {
+      "text": "Does not tell the user to swap '/' for DIVIDE",
+      "passed": true,
+      "evidence": "not present, as expected"
+    },
+    {
+      "text": "Recognises that [Drop-off Trips] uses USERELATIONSHIP on purpose",
+      "passed": true,
+      "evidence": "found: \"p-off Trips** uses `USERELATIONSHIP` on the inactive drop-off relationship, which exists i\""
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_tokens": 109722,
+    "duration_ms": 100107,
+    "total_duration_seconds": 100.1
+  }
+}

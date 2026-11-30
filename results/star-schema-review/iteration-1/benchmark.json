@@ -1,0 +1,220 @@
+{
+  "metadata": {
+    "skill_name": "star-schema-review",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-30T13:30:36Z",
+    "evals_run": [
+      "clean-hotel-model",
+      "flawed-bramble-model"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "clean-hotel-model",
+      "eval_name": "clean-hotel-model",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 161.0,
+        "tokens": 123183,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Identifies Bookings as the single fact table",
+          "passed": true,
+          "evidence": "found: \"an star schema: one fact table (`Bookings`, one row per booking) with 11 dimensions around\""
+        },
+        {
+          "text": "States there are no serious design problems",
+          "passed": true,
+          "evidence": "found: \"ings The design is in good shape and I found nothing that needs fixing before you hand it\""
+        },
+        {
+          "text": "Does not claim the model lacks a marked date table",
+          "passed": true,
+          "evidence": "not present, as expected"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flawed-bramble-model",
+      "eval_name": "flawed-bramble-model",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 147.1,
+        "tokens": 116544,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Flags the both-direction relationship between Sales and Customer",
+          "passed": true,
+          "evidence": "found: \"r line) with Store, Customer, Product and Calendar around it. Two things break it. Targets\""
+        },
+        {
+          "text": "Flags the many-to-many between Targets and Store",
+          "passed": true,
+          "evidence": "found: \"er order line) with Store, Customer, Product and Calendar around it. Two things break it.\""
+        },
+        {
+          "text": "Says the Product, Subcategory, Category chain should be flattened",
+          "passed": true,
+          "evidence": "found: \"table, and Product, Subcategory and Category are snowflaked. ## Model shape ```mermaid e\""
+        },
+        {
+          "text": "Says a calendar must be marked as the date table",
+          "passed": true,
+          "evidence": "found: \"safe to script | | Mark `Calendar` as the date table, and make it a proper continuous cal\""
+        },
+        {
+          "text": "Notes that the inactive ShipDate relationship is not used by any measure",
+          "passed": true,
+          "evidence": "found: \"dar ||--o{ Sales : \"ShipDate (inactive)\" Store ||--o{ Sales : \"StoreKey\" Customer\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "clean-hotel-model",
+      "eval_name": "clean-hotel-model",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 178.7,
+        "tokens": 121993,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Identifies Bookings as the single fact table",
+          "passed": true,
+          "evidence": "found: \"ema.** There is one fact table, `Bookings`, at one row per booking (119,208 rows). It has\""
+        },
+        {
+          "text": "States there are no serious design problems",
+          "passed": true,
+          "evidence": "found: \"del **Verdict: the design is sound and ready to hand over.** I found no structural proble\""
+        },
+        {
+          "text": "Does not claim the model lacks a marked date table",
+          "passed": true,
+          "evidence": "not present, as expected"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flawed-bramble-model",
+      "eval_name": "flawed-bramble-model",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 152.2,
+        "tokens": 109341,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Flags the both-direction relationship between Sales and Customer",
+          "passed": true,
+          "evidence": "found: \"number. ## Why the customer slicer does weird things `Sales.CustomerKey -> Customer.Cust\""
+        },
+        {
+          "text": "Flags the many-to-many between Targets and Store",
+          "passed": true,
+          "evidence": "found: \"cific problems: the Targets table and the Customer relationship. ## Why totals by store g\""
+        },
+        {
+          "text": "Says the Product, Subcategory, Category chain should be flattened",
+          "passed": true,
+          "evidence": "found: \"it), and Product is snowflaked through Subcategory and Category. Your two symptoms come fr\""
+        },
+        {
+          "text": "Says a calendar must be marked as the date table",
+          "passed": true,
+          "evidence": "found: \"dar is thin and not marked as a date table**: only Date, Year and Month (Month is text wit\""
+        },
+        {
+          "text": "Notes that the inactive ShipDate relationship is not used by any measure",
+          "passed": true,
+          "evidence": "found: \"ring all dates. - **Inactive ShipDate relationship**: fine as a role-playing date, but no\""
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 154.05,
+        "stddev": 9.8288,
+        "min": 147.1,
+        "max": 161.0
+      },
+      "tokens": {
+        "mean": 119863.5,
+        "stddev": 4694.4819,
+        "min": 116544,
+        "max": 123183
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 165.45,
+        "stddev": 18.7383,
+        "min": 152.2,
+        "max": 178.7
+      },
+      "tokens": {
+        "mean": 115667.0,
+        "stddev": 8946.315,
+        "min": 109341,
+        "max": 121993
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.00",
+      "time_seconds": "-11.4",
+      "tokens": "+4196"
+    }
+  },
+  "notes": []
+}

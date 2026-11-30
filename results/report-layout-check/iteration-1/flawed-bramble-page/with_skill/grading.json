@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Says the Stores table runs off the bottom of the page",
+      "passed": true,
+      "evidence": "found: \"a bottom row with a Stores table, a \"Sales by colour\" pie and a small bar chart. The mess\""
+    },
+    {
+      "text": "Says the pie chart overlaps the table",
+      "passed": true,
+      "evidence": "found: \"also sits under the pie chart. | Set width 600, height 230 (x 20, y 470), so it ends at x\""
+    },
+    {
+      "text": "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
+      "passed": true,
+      "evidence": "found: \"line: change y from 243 to 240 so it shares a top edge with the column chart, and make it\""
+    },
+    {
+      "text": "Suggests cutting down the six slicers",
+      "passed": true,
+      "evidence": "found: \"ge (1280 x 720) has six slicers across the top, three KPI cards, a monthly sales column ch\""
+    },
+    {
+      "text": "Mentions missing alt text",
+      "passed": true,
+      "evidence": "found: \"Accessibility - No alt text on the monthly sales column chart, the pie chart or the tiny\""
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_tokens": 112515,
+    "duration_ms": 196611,
+    "total_duration_seconds": 196.6
+  }
+}

@@ -1,0 +1,34 @@
+relationship 0d1e2f3a-0000-4000-8000-000000000001
+	fromColumn: Sales.ProductCode
+	toColumn: Product.ProductCode
+
+relationship 0d1e2f3a-0000-4000-8000-000000000002
+	fromColumn: Product.SubcategoryKey
+	toColumn: Subcategory.SubcategoryKey
+
+relationship 0d1e2f3a-0000-4000-8000-000000000003
+	fromColumn: Subcategory.CategoryKey
+	toColumn: Category.CategoryKey
+
+relationship 0d1e2f3a-0000-4000-8000-000000000004
+	crossFilteringBehavior: bothDirections
+	fromColumn: Sales.CustomerKey
+	toColumn: Customer.CustomerKey
+
+relationship 0d1e2f3a-0000-4000-8000-000000000005
+	fromColumn: Sales.StoreKey
+	toColumn: Store.StoreKey
+
+relationship 0d1e2f3a-0000-4000-8000-000000000006
+	fromColumn: Sales.OrderDate
+	toColumn: Calendar.Date
+
+relationship 0d1e2f3a-0000-4000-8000-000000000007
+	isActive: false
+	fromColumn: Sales.ShipDate
+	toColumn: Calendar.Date
+
+relationship 0d1e2f3a-0000-4000-8000-000000000008
+	toCardinality: many
+	fromColumn: Targets.StoreName
+	toColumn: Store.StoreName

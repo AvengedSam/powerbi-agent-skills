@@ -1,0 +1,9 @@
+{
+  "eval_name": "clean-taxi-report",
+  "prompt": "about to share the taxi report, can you do a last layout check of all four pages? it's in NYC Taxi Trips.Report\r\n\r\nInput files: NYC Taxi Trips.Report",
+  "assertions": [
+    "Reports no overlapping or off-page visuals",
+    "Does not report the sidebar, navigator or background shapes as overlaps",
+    "Mentions alt text on cards or slicers"
+  ]
+}

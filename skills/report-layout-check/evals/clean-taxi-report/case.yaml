@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: clean-taxi-report
+expected_outcome: |
+  A short check that finds no layout errors and does not treat the sidebar and background shapes as overlaps.
+context:
+  scaffold_script: place-files.sh

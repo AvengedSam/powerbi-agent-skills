@@ -1,0 +1,230 @@
+{
+  "metadata": {
+    "skill_name": "dax-review",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-30T13:30:36Z",
+    "evals_run": [
+      "clean-taxi-measures",
+      "flawed-bramble-measures"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "clean-taxi-measures",
+      "eval_name": "clean-taxi-measures",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 100.1,
+        "tokens": 109722,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "States there are no serious problems with the measures",
+          "passed": true,
+          "evidence": "found: \"sures, and there is nothing you need to change before publishing. The checker found no iss\""
+        },
+        {
+          "text": "Does not tell the user to swap '/' for DIVIDE",
+          "passed": true,
+          "evidence": "not present, as expected"
+        },
+        {
+          "text": "Recognises that [Drop-off Trips] uses USERELATIONSHIP on purpose",
+          "passed": true,
+          "evidence": "found: \"p-off Trips** uses `USERELATIONSHIP` on the inactive drop-off relationship, which exists i\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flawed-bramble-measures",
+      "eval_name": "flawed-bramble-measures",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 294.0,
+        "tokens": 120977,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Flags the division in [Margin %] and rewrites it with DIVIDE",
+          "passed": true,
+          "evidence": "found: \"is the first fix.** Margin % is a different story: its arithmetic is correct at every leve\""
+        },
+        {
+          "text": "Flags IFERROR in [Average Price]",
+          "passed": true,
+          "evidence": "found: \"a clean blank. | | Average Price | `IFERROR(... / ..., 0)` hides the divide-by-zero and r\""
+        },
+        {
+          "text": "Says [Sales YTD] should use the date column of a marked date table, not Sales[OrderDate]",
+          "passed": true,
+          "evidence": "found: \"r | |---|---|---| | Sales YTD | `TOTALYTD` is pointed at `Sales[OrderDate]`, a column on t\""
+        },
+        {
+          "text": "Replaces FILTER(Product, ...) in [Red Product Sales] with a column filter",
+          "passed": true,
+          "evidence": "found: \"a price of 0. ### Red Product Sales Current: ```dax CALCULATE ( [Total Sales], FILTER (\""
+        },
+        {
+          "text": "Calls out EARLIER in Customer[Spend Rank]",
+          "passed": true,
+          "evidence": "found: \"report authors. | | Spend Rank (Customer column) | `FILTER` over the whole Customer table\""
+        },
+        {
+          "text": "Shows corrected DAX for at least three measures",
+          "passed": true,
+          "evidence": "10 match(es), needed 3"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "clean-taxi-measures",
+      "eval_name": "clean-taxi-measures",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 138.2,
+        "tokens": 114652,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "States there are no serious problems with the measures",
+          "passed": true,
+          "evidence": "found: \"t data. **Verdict: nothing blocks publishing.** I found no wrong results in the DAX. Wha\""
+        },
+        {
+          "text": "Does not tell the user to swap '/' for DIVIDE",
+          "passed": true,
+          "evidence": "not present, as expected"
+        },
+        {
+          "text": "Recognises that [Drop-off Trips] uses USERELATIONSHIP on purpose",
+          "passed": true,
+          "evidence": "found: \"*Drop-off Trips.** `USERELATIONSHIP` on the inactive relationship is set up correctly. - *\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flawed-bramble-measures",
+      "eval_name": "flawed-bramble-measures",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 140.7,
+        "tokens": 109785,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Flags the division in [Margin %] and rewrites it with DIVIDE",
+          "passed": true,
+          "evidence": "found: \"it. ## Fix second: Margin % (finance's margin concern) ```dax Margin % = ( SUM ( Sales[S\""
+        },
+        {
+          "text": "Flags IFERROR in [Average Price]",
+          "passed": true,
+          "evidence": "found: \"[Quantity] )`. | | `Average Price` | `IFERROR (..., 0)` hides errors and shows a price of\""
+        },
+        {
+          "text": "Says [Sales YTD] should use the date column of a marked date table, not Sales[OrderDate]",
+          "passed": true,
+          "evidence": "found: \"so. ## Fix first: Sales YTD (the YTD numbers) ```dax Sales YTD = TOTALYTD ( [Total Sale\""
+        },
+        {
+          "text": "Replaces FILTER(Product, ...) in [Red Product Sales] with a column filter",
+          "passed": true,
+          "evidence": "found: \"no quantity). | | `Red Product Sales` | `FILTER ( Product, ...)` over a whole table. | `C\""
+        },
+        {
+          "text": "Calls out EARLIER in Customer[Spend Rank]",
+          "passed": true,
+          "evidence": "found: \"date. - **Customer[Spend Rank]** uses `EARLIER` in a calculated column: slow on large cus\""
+        },
+        {
+          "text": "Shows corrected DAX for at least three measures",
+          "passed": true,
+          "evidence": "4 match(es), needed 3"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 197.05,
+        "stddev": 137.108,
+        "min": 100.1,
+        "max": 294.0
+      },
+      "tokens": {
+        "mean": 115349.5,
+        "stddev": 7958.4868,
+        "min": 109722,
+        "max": 120977
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 139.45,
+        "stddev": 1.7678,
+        "min": 138.2,
+        "max": 140.7
+      },
+      "tokens": {
+        "mean": 112218.5,
+        "stddev": 3441.4887,
+        "min": 109785,
+        "max": 114652
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.00",
+      "time_seconds": "+57.6",
+      "tokens": "+3131"
+    }
+  },
+  "notes": []
+}

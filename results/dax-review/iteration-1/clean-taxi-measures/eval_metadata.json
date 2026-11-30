@@ -1,0 +1,9 @@
+{
+  "eval_name": "clean-taxi-measures",
+  "prompt": "quick sanity check on the measures in the taxi model before i publish it, anything i should change? it's in NYC Taxi Trips.SemanticModel\r\n\r\nInput files: NYC Taxi Trips.SemanticModel",
+  "assertions": [
+    "States there are no serious problems with the measures",
+    "Does not tell the user to swap '/' for DIVIDE",
+    "Recognises that [Drop-off Trips] uses USERELATIONSHIP on purpose"
+  ]
+}

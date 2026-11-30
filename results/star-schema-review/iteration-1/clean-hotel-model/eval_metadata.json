@@ -1,0 +1,9 @@
+{
+  "eval_name": "clean-hotel-model",
+  "prompt": "can you check the design of the hotel bookings model? i'm handing it over to someone else next week. it's in Hotel Bookings.SemanticModel\r\n\r\nInput files: Hotel Bookings.SemanticModel",
+  "assertions": [
+    "Identifies Bookings as the single fact table",
+    "States there are no serious design problems",
+    "Does not claim the model lacks a marked date table"
+  ]
+}

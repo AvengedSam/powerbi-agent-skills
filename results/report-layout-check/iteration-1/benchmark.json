@@ -1,0 +1,220 @@
+{
+  "metadata": {
+    "skill_name": "report-layout-check",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-30T13:30:36Z",
+    "evals_run": [
+      "clean-taxi-report",
+      "flawed-bramble-page"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "clean-taxi-report",
+      "eval_name": "clean-taxi-report",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 196.6,
+        "tokens": 111804,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Reports no overlapping or off-page visuals",
+          "passed": true,
+          "evidence": "found: \". The checker found no overlaps, nothing off the page, no near-miss alignment, no uneven g\""
+        },
+        {
+          "text": "Does not report the sidebar, navigator or background shapes as overlaps",
+          "passed": true,
+          "evidence": "not present, as expected"
+        },
+        {
+          "text": "Mentions alt text on cards or slicers",
+          "passed": true,
+          "evidence": "found: \"indings are missing alt text on cards and slicers, and those are optional. All four pages\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flawed-bramble-page",
+      "eval_name": "flawed-bramble-page",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 196.6,
+        "tokens": 112515,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Says the Stores table runs off the bottom of the page",
+          "passed": true,
+          "evidence": "found: \"a bottom row with a Stores table, a \"Sales by colour\" pie and a small bar chart. The mess\""
+        },
+        {
+          "text": "Says the pie chart overlaps the table",
+          "passed": true,
+          "evidence": "found: \"also sits under the pie chart. | Set width 600, height 230 (x 20, y 470), so it ends at x\""
+        },
+        {
+          "text": "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
+          "passed": true,
+          "evidence": "found: \"line: change y from 243 to 240 so it shares a top edge with the column chart, and make it\""
+        },
+        {
+          "text": "Suggests cutting down the six slicers",
+          "passed": true,
+          "evidence": "found: \"ge (1280 x 720) has six slicers across the top, three KPI cards, a monthly sales column ch\""
+        },
+        {
+          "text": "Mentions missing alt text",
+          "passed": true,
+          "evidence": "found: \"Accessibility - No alt text on the monthly sales column chart, the pie chart or the tiny\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "clean-taxi-report",
+      "eval_name": "clean-taxi-report",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.67,
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "time_seconds": 245.5,
+        "tokens": 135649,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Reports no overlapping or off-page visuals",
+          "passed": true,
+          "evidence": "found: \"ends at y 1052. - **No overlaps, no off-canvas visuals, no stray or hidden visuals.** - **\""
+        },
+        {
+          "text": "Does not report the sidebar, navigator or background shapes as overlaps",
+          "passed": true,
+          "evidence": "not present, as expected"
+        },
+        {
+          "text": "Mentions alt text on cards or slicers",
+          "passed": false,
+          "evidence": "not found in the review"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flawed-bramble-page",
+      "eval_name": "flawed-bramble-page",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 199.2,
+        "tokens": 109386,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Says the Stores table runs off the bottom of the page",
+          "passed": true,
+          "evidence": "found: \"ken 1. **The store table runs off the page.** `storeTable` sits at y=470 and is 270 tall,\""
+        },
+        {
+          "text": "Says the pie chart overlaps the table",
+          "passed": true,
+          "evidence": "found: \"oPage. 2. **Visuals overlap each other.** - `colourPie` (x600-900, y450-650) sits on to\""
+        },
+        {
+          "text": "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
+          "passed": true,
+          "evidence": "found: \"lesByMonth` is at y=240 and 220 tall. `salesTrend` is at y=243 and 200 tall, so the tops a\""
+        },
+        {
+          "text": "Suggests cutting down the six slicers",
+          "passed": true,
+          "evidence": "found: \"r row is crowded.** Six slicers (Region, Store, Year, Month, Colour, Customer) take up a f\""
+        },
+        {
+          "text": "Mentions missing alt text",
+          "passed": false,
+          "evidence": "not found in the review"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 196.6,
+        "stddev": 0.0,
+        "min": 196.6,
+        "max": 196.6
+      },
+      "tokens": {
+        "mean": 112159.5,
+        "stddev": 502.7529,
+        "min": 111804,
+        "max": 112515
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.735,
+        "stddev": 0.0919,
+        "min": 0.67,
+        "max": 0.8
+      },
+      "time_seconds": {
+        "mean": 222.35,
+        "stddev": 32.739,
+        "min": 199.2,
+        "max": 245.5
+      },
+      "tokens": {
+        "mean": 122517.5,
+        "stddev": 18570.7454,
+        "min": 109386,
+        "max": 135649
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.27",
+      "time_seconds": "-25.8",
+      "tokens": "-10358"
+    }
+  },
+  "notes": []
+}

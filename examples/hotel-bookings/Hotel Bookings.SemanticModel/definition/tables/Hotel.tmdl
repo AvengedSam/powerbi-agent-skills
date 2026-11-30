@@ -1,0 +1,30 @@
+/// The two hotels in the study: a city hotel in Lisbon and a resort hotel in the Algarve.
+table Hotel
+
+	column hotel_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: hotel_id
+
+	/// City Hotel or Resort Hotel.
+	column Hotel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: hotel
+
+	partition Hotel = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_hotel.csv"),
+				    Selected = Table.SelectColumns(Source, {"hotel_id", "hotel"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"hotel_id", Int64.Type}, {"hotel", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

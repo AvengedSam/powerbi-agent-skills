@@ -1,0 +1,30 @@
+/// Days between booking and arrival, grouped into the bands the notebook uses.
+table 'Lead Time Band'
+
+	column lead_band_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: lead_band_id
+
+	/// 0-7 days up to Over 365 days.
+	column 'Lead Time Band'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: lead_band
+		sortByColumn: lead_band_id
+
+	partition 'Lead Time Band' = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_lead_band.csv"),
+				    Selected = Table.SelectColumns(Source, {"lead_band_id", "lead_band"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"lead_band_id", Int64.Type}, {"lead_band", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

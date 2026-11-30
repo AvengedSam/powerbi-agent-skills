@@ -1,0 +1,29 @@
+relationship 42eae4d1-df5e-4cd2-9871-860dcdc0daa2
+	fromColumn: Trips.date_key
+	toColumn: Date.date_key
+
+relationship c63bcca6-e556-4406-920a-db7b0fe8d47b
+	fromColumn: Trips.pickup_hour
+	toColumn: Hour.hour
+
+relationship 93b253d5-146d-4172-9a4f-ae82e762576a
+	fromColumn: Trips.pickup_location_id
+	toColumn: Location.location_id
+
+relationship 7af13c16-424e-431c-99ae-1166c67a7aa8
+	isActive: false
+	fromColumn: Trips.dropoff_location_id
+	toColumn: Location.location_id
+
+relationship 33967786-1e21-403f-9820-e35582a6eb6f
+	fromColumn: Trips.rate_code_id
+	toColumn: 'Rate Code'.rate_code_id
+
+relationship 270e99ee-1678-4447-b280-13ef76d1949f
+	fromColumn: Trips.payment_type_id
+	toColumn: 'Payment Type'.payment_type_id
+
+relationship e8cd4b0a-9575-47ac-8e4d-e4d5c2715701
+	fromColumn: Trips.vendor_id
+	toColumn: Vendor.vendor_id
+

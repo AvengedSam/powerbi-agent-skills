@@ -1,0 +1,19 @@
+/// Base URL of the folder holding the star-schema CSV files (the notebook's star/ output), ending with a slash. Defaults to this repository on GitHub; for offline work run python -m http.server 8765 --directory star and use http://localhost:8765/.
+expression DataRoot = "https://raw.githubusercontent.com/AvengedSam/Uber_Data_Analytics/main/star/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Reads one CSV from DataRoot and promotes headers. Only RelativePath varies, so the service can refresh it without a gateway.
+expression ReadCsv =
+		(fileName as text) as table =>
+		let
+		    Content = Web.Contents(DataRoot, [RelativePath = fileName]),
+		    Parsed = Csv.Document(Content, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    WithHeaders = Table.PromoteHeaders(Parsed, [PromoteAllScalars = true])
+		in
+		    WithHeaders
+	queryGroup: 'Source Queries'
+
+	annotation PBI_ResultType = Function
+

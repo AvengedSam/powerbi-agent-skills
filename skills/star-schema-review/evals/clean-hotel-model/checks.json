@@ -1,0 +1,21 @@
+{
+  "output": "review.md",
+  "example": "examples/hotel-bookings/Hotel Bookings.SemanticModel",
+  "checks": [
+    {
+      "text": "Identifies Bookings as the single fact table",
+      "pattern": "(?is)bookings.{0,120}fact|fact.{0,120}bookings",
+      "expect": true
+    },
+    {
+      "text": "States there are no serious design problems",
+      "pattern": "(?i)(no (serious|major|blocking|real|significant|structural) (problems|issues)|nothing (serious|blocking|major|significant)|nothing (you need|needs) to change|nothing blocks|in (good|great) shape|(design|model) is sound|no errors|looks (good|clean|solid))",
+      "expect": true
+    },
+    {
+      "text": "Does not claim the model lacks a marked date table",
+      "pattern": "(?i)no (table is )?marked (as the )?date table|isn'?t marked as (a|the) date table|not marked as (a|the) date table",
+      "expect": false
+    }
+  ]
+}

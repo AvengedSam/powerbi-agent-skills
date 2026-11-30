@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "Reports no overlapping or off-page visuals",
+      "passed": true,
+      "evidence": "found: \"ends at y 1052. - **No overlaps, no off-canvas visuals, no stray or hidden visuals.** - **\""
+    },
+    {
+      "text": "Does not report the sidebar, navigator or background shapes as overlaps",
+      "passed": true,
+      "evidence": "not present, as expected"
+    },
+    {
+      "text": "Mentions alt text on cards or slicers",
+      "passed": false,
+      "evidence": "not found in the review"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.67
+  },
+  "timing": {
+    "total_tokens": 135649,
+    "duration_ms": 245537,
+    "total_duration_seconds": 245.5
+  }
+}

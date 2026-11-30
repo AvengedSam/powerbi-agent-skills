@@ -1,0 +1,30 @@
+/// Type of booking contract.
+table 'Customer Type'
+
+	column customer_type_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: customer_type_id
+
+	/// Transient, Transient-Party, Contract or Group.
+	column 'Customer Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_type
+
+	partition 'Customer Type' = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_customer_type.csv"),
+				    Selected = Table.SelectColumns(Source, {"customer_type_id", "customer_type"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"customer_type_id", Int64.Type}, {"customer_type", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

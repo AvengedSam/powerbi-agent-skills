@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: flawed-bramble-model
+expected_outcome: |
+  A design review that explains the planted modelling problems and what to change.
+context:
+  scaffold_script: place-files.sh

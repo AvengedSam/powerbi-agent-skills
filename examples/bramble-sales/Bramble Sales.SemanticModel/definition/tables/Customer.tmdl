@@ -1,0 +1,34 @@
+table Customer
+
+	column CustomerKey
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column CustomerName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+	column TotalSpend
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: TotalSpend
+
+	column 'Spend Rank' = COUNTROWS ( FILTER ( Customer, Customer[TotalSpend] > EARLIER ( Customer[TotalSpend] ) ) ) + 1
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("sql.example.com", "Bramble"),
+				    Data = Source{[Schema = "dbo", Item = "DimCustomer"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

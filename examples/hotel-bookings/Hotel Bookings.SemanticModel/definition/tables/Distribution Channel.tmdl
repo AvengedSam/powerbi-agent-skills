@@ -1,0 +1,30 @@
+/// Channel the booking arrived through.
+table 'Distribution Channel'
+
+	column distribution_channel_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: distribution_channel_id
+
+	/// TA/TO (travel agents and tour operators), Direct, Corporate, GDS (global distribution system) or Undefined.
+	column 'Distribution Channel'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: distribution_channel
+
+	partition 'Distribution Channel' = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_distribution_channel.csv"),
+				    Selected = Table.SelectColumns(Source, {"distribution_channel_id", "distribution_channel"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"distribution_channel_id", Int64.Type}, {"distribution_channel", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

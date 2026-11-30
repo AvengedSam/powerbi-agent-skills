@@ -1,0 +1,30 @@
+/// Whether the guest paid a deposit, and whether it is refundable.
+table 'Deposit Type'
+
+	column deposit_type_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: deposit_type_id
+
+	/// No Deposit, Non Refund (deposit for the full stay, not refundable) or Refundable.
+	column 'Deposit Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: deposit_type
+
+	partition 'Deposit Type' = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_deposit_type.csv"),
+				    Selected = Table.SelectColumns(Source, {"deposit_type_id", "deposit_type"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"deposit_type_id", Int64.Type}, {"deposit_type", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

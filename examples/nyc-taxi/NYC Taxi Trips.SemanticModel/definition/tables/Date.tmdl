@@ -1,0 +1,61 @@
+/// One row per day of January 2016, marked as the model's date table.
+table Date
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	/// Calendar date. Formatted d mmm so the 31 daily columns stay readable; the BPA rule asks for mm/dd/yyyy.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: d mmm
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["DATECOLUMN_FORMATSTRING"]}
+
+	/// Day of the week, Monday to Sunday.
+	column 'Day Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: 'Day of Week'
+
+	column 'Day of Week'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+	/// True on Saturdays and Sundays.
+	column 'Is Weekend'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_date.csv"),
+				    WeekendFlag = Table.TransformColumns(Source, {{"is_weekend", each _ = "True", type logical}}),
+				    Typed = Table.TransformColumnTypes(
+				        WeekendFlag,
+				        {{"date_key", Int64.Type}, {"date", type date}, {"day_name", type text}, {"day_of_week", Int64.Type}},
+				        "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

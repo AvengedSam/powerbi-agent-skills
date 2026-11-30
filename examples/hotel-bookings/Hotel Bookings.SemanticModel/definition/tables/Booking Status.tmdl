@@ -1,0 +1,30 @@
+/// What finally happened to the booking.
+table 'Booking Status'
+
+	column status_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: status_id
+
+	/// Check-Out (stayed), Canceled, or No-Show. Canceled and No-Show both count as cancelled.
+	column 'Booking Status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: reservation_status
+		sortByColumn: status_id
+
+	partition 'Booking Status' = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_status.csv"),
+				    Selected = Table.SelectColumns(Source, {"status_id", "reservation_status"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"status_id", Int64.Type}, {"reservation_status", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

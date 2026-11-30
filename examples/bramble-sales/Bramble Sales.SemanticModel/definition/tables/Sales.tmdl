@@ -1,0 +1,101 @@
+table Sales
+
+	measure 'Total Sales' = SUM ( Sales[SalesAmount] )
+		formatString: #,0
+
+	/// Gross margin as a share of sales.
+	measure 'Margin %' = ( SUM ( Sales[SalesAmount] ) - SUM ( Sales[TotalCost] ) ) / SUM ( Sales[SalesAmount] )
+		formatString: 0.0%
+
+	measure 'Average Price' = IFERROR ( SUM ( Sales[SalesAmount] ) / SUM ( Sales[Quantity] ), 0 )
+
+	/// Sales of red products only.
+	measure 'Red Product Sales' = CALCULATE ( [Total Sales], FILTER ( Product, Product[Colour] = "Red" ) )
+		formatString: #,0
+
+	/// Year-to-date sales.
+	measure 'Sales YTD' = TOTALYTD ( [Total Sales], Sales[OrderDate] )
+		formatString: #,0
+
+	measure 'Total Quantity' = SUM ( [Quantity] )
+		formatString: #,0
+
+	/// Size band for the current selection.
+	measure 'Order Size Band' = IF ( [Total Sales] > 100000, "Large", IF ( [Total Sales] > 50000, "Medium", IF ( [Total Sales] > 10000, "Small", "Tiny" ) ) )
+
+	/// Sales with the store filter removed.
+	measure 'Sales All Stores' = CALCULATE ( [Total Sales], ALL ( Store ) )
+		formatString: #,0
+
+	/// Quantity shipped late (ship date more than 7 days after order).
+	measure 'Late Shipments' = COUNTROWS ( FILTER ( Sales, Sales[ShipDate] - Sales[OrderDate] > 7 ) )
+		formatString: #,0
+
+	column OrderNumber
+		dataType: string
+		summarizeBy: none
+		sourceColumn: OrderNumber
+
+	column ProductCode
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductCode
+
+	column CustomerKey
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: CustomerKey
+
+	column StoreKey
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: StoreKey
+
+	column OrderDate
+		dataType: dateTime
+		formatString: Long Date
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+	column ShipDate
+		dataType: dateTime
+		formatString: Long Date
+		summarizeBy: none
+		sourceColumn: ShipDate
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column SalesAmount
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: SalesAmount
+
+	column TotalCost
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: TotalCost
+
+	column Margin = Sales[SalesAmount] - Sales[TotalCost]
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: sum
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("sql.example.com", "Bramble"),
+				    Sales = Source{[Schema = "dbo", Item = "FactSales"]}[Data]
+				in
+				    Sales
+
+	annotation PBI_ResultType = Table
+

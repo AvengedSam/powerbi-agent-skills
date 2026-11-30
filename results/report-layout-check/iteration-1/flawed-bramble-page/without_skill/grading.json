@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Says the Stores table runs off the bottom of the page",
+      "passed": true,
+      "evidence": "found: \"ken 1. **The store table runs off the page.** `storeTable` sits at y=470 and is 270 tall,\""
+    },
+    {
+      "text": "Says the pie chart overlaps the table",
+      "passed": true,
+      "evidence": "found: \"oPage. 2. **Visuals overlap each other.** - `colourPie` (x600-900, y450-650) sits on to\""
+    },
+    {
+      "text": "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
+      "passed": true,
+      "evidence": "found: \"lesByMonth` is at y=240 and 220 tall. `salesTrend` is at y=243 and 200 tall, so the tops a\""
+    },
+    {
+      "text": "Suggests cutting down the six slicers",
+      "passed": true,
+      "evidence": "found: \"r row is crowded.** Six slicers (Region, Store, Year, Month, Colour, Customer) take up a f\""
+    },
+    {
+      "text": "Mentions missing alt text",
+      "passed": false,
+      "evidence": "not found in the review"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 1,
+    "total": 5,
+    "pass_rate": 0.8
+  },
+  "timing": {
+    "total_tokens": 109386,
+    "duration_ms": 199176,
+    "total_duration_seconds": 199.2
+  }
+}

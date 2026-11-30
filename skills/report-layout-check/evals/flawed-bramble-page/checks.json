@@ -1,0 +1,31 @@
+{
+  "output": "review.md",
+  "example": "examples/bramble-sales/Bramble Sales.Report",
+  "checks": [
+    {
+      "text": "Says the Stores table runs off the bottom of the page",
+      "pattern": "(?is)(stores|table).{0,300}(off|past|beyond|outside|below).{0,60}(page|canvas|bottom|720)",
+      "expect": true
+    },
+    {
+      "text": "Says the pie chart overlaps the table",
+      "pattern": "(?is)pie.{0,300}overlap|overlap.{0,300}pie",
+      "expect": true
+    },
+    {
+      "text": "Gives the 240 vs 243 px top-edge mismatch with a value to snap to",
+      "pattern": "(?s)24[03].{0,200}24[03]",
+      "expect": true
+    },
+    {
+      "text": "Suggests cutting down the six slicers",
+      "pattern": "(?i)(six|6) slicers",
+      "expect": true
+    },
+    {
+      "text": "Mentions missing alt text",
+      "pattern": "(?i)alt[ -]?text",
+      "expect": true
+    }
+  ]
+}

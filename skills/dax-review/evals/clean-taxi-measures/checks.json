@@ -1,0 +1,21 @@
+{
+  "output": "review.md",
+  "example": "examples/nyc-taxi/NYC Taxi Trips.SemanticModel",
+  "checks": [
+    {
+      "text": "States there are no serious problems with the measures",
+      "pattern": "(?i)(no (serious|major|blocking|real|significant|structural) (problems|issues)|nothing (serious|blocking|major|significant)|nothing (you need|needs) to change|nothing blocks|in (good|great) shape|(design|model) is sound|no errors|looks (good|clean|solid))",
+      "expect": true
+    },
+    {
+      "text": "Does not tell the user to swap '/' for DIVIDE",
+      "pattern": "(?i)(replace|swap) (the )?(`/`|/|division operator)|use divide instead",
+      "expect": false
+    },
+    {
+      "text": "Recognises that [Drop-off Trips] uses USERELATIONSHIP on purpose",
+      "pattern": "(?i)userelationship",
+      "expect": true
+    }
+  ]
+}

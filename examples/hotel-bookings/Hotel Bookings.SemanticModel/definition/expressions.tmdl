@@ -1,0 +1,20 @@
+/// Base URL of the star/ folder, ending with a slash. Defaults to this repository on GitHub; for offline work run python -m http.server 8766 --directory star and use http://localhost:8766/.
+expression DataRoot = "https://raw.githubusercontent.com/AvengedSam/Hotel-Booking-Analytics/main/star/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Reads one CSV from DataRoot, unzipping it first when the name ends in .gz, and promotes headers. Only RelativePath varies, so the service can refresh it without a gateway.
+expression ReadCsv =
+		(fileName as text) as table =>
+		let
+		    Content = Web.Contents(DataRoot, [RelativePath = fileName]),
+		    Bytes = if Text.EndsWith(fileName, ".gz") then Binary.Decompress(Content, Compression.GZip) else Content,
+		    Parsed = Csv.Document(Bytes, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    WithHeaders = Table.PromoteHeaders(Parsed, [PromoteAllScalars = true])
+		in
+		    WithHeaders
+	queryGroup: 'Source Queries'
+
+	annotation PBI_ResultType = Function
+

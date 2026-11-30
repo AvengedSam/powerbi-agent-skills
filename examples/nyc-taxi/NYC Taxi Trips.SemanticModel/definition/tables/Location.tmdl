@@ -1,0 +1,52 @@
+/// NYC TLC taxi zones. Plays two roles: pickup (active relationship) and drop-off (inactive, used by Drop-off Trips and Airport Revenue).
+table Location
+
+	column location_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: location_id
+
+	/// Borough of the zone; EWR is Newark airport.
+	column Borough
+		dataType: string
+		summarizeBy: none
+		sourceColumn: borough
+
+	/// Taxi zone name.
+	column Zone
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zone
+
+	/// TLC service zone: Yellow Zone (Manhattan core), Boro Zone, Airports or EWR.
+	column 'Service Zone'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: service_zone
+
+	/// Borough > zone.
+	hierarchy Geography
+
+		level Borough
+			column: Borough
+
+		level Zone
+			column: Zone
+
+	partition Location = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_location.csv"),
+				    Typed = Table.TransformColumnTypes(
+				        Source, {{"location_id", Int64.Type}, {"borough", type text}, {"zone", type text}, {"service_zone", type text}}, "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

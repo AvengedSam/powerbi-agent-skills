@@ -1,0 +1,38 @@
+/// Guest's country of origin (ISO 3166-1 alpha-3 code). Names come from the operating system's region list; five codes are named by hand.
+table Country
+
+	column country_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: country_id
+
+	/// Three-letter country code as recorded.
+	column 'Country Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: country_code
+		dataCategory: Country
+
+	/// Country name.
+	column Country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: country
+		dataCategory: Country
+
+	partition Country = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_country.csv"),
+				    Selected = Table.SelectColumns(Source, {"country_id", "country_code", "country"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"country_id", Int64.Type}, {"country_code", type text}, {"country", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

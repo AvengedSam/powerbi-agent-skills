@@ -1,0 +1,46 @@
+/// Hour of the day the trip started, with a part-of-day grouping.
+table Hour
+
+	/// Hour of day, 0 to 23.
+	column hour
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: hour
+
+	/// Hour as a label, 00:00 to 23:00.
+	column 'Hour Label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: hour_label
+		sortByColumn: hour
+
+	/// Night, Morning, Afternoon, Evening or Late evening.
+	column 'Part of Day'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: part_of_day
+		sortByColumn: 'Part of Day Order'
+
+	column 'Part of Day Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: part_of_day_order
+
+	partition Hour = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_hour.csv"),
+				    Typed = Table.TransformColumnTypes(
+				        Source, {{"hour", Int64.Type}, {"hour_label", type text}, {"part_of_day", type text}, {"part_of_day_order", Int64.Type}}, "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,21 @@
+{
+  "output": "review.md",
+  "example": "examples/nyc-taxi/NYC Taxi Trips.Report",
+  "checks": [
+    {
+      "text": "Reports no overlapping or off-page visuals",
+      "pattern": "(?i)(no (overlaps|overlapping)|nothing overlaps|no visuals? (overlap|runs? off)|no off-?(page|canvas))",
+      "expect": true
+    },
+    {
+      "text": "Does not report the sidebar, navigator or background shapes as overlaps",
+      "pattern": "(?i)(navigator|sidebar|background shape)[^.\\n]{0,80}overlap",
+      "expect": false
+    },
+    {
+      "text": "Mentions alt text on cards or slicers",
+      "pattern": "(?i)alt[ -]?text",
+      "expect": true
+    }
+  ]
+}

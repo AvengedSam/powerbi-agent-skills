@@ -1,0 +1,29 @@
+/// How the passenger paid.
+table 'Payment Type'
+
+	column payment_type_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: payment_type_id
+
+	/// Credit card, cash, no charge, dispute and so on.
+	column 'Payment Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: payment_type
+
+	partition 'Payment Type' = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("dim_payment_type.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {{"payment_type_id", Int64.Type}, {"payment_type", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

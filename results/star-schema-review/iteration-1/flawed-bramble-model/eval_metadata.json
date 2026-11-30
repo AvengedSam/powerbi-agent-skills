@@ -1,0 +1,11 @@
+{
+  "eval_name": "flawed-bramble-model",
+  "prompt": "is the bramble sales model a proper star schema? totals by store go wrong when i add targets and the customer slicer does weird things. the model is in Bramble Sales.SemanticModel\r\n\r\nInput files: Bramble Sales.SemanticModel",
+  "assertions": [
+    "Flags the both-direction relationship between Sales and Customer",
+    "Flags the many-to-many between Targets and Store",
+    "Says the Product, Subcategory, Category chain should be flattened",
+    "Says a calendar must be marked as the date table",
+    "Notes that the inactive ShipDate relationship is not used by any measure"
+  ]
+}

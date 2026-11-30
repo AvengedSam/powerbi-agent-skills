@@ -1,0 +1,253 @@
+/// One row per taxi trip (the fact table built by the notebook). Pickup location is the active relationship to Location; drop-off location is inactive and used through USERELATIONSHIP.
+table Trips
+
+	/// Number of trips.
+	measure Trips = COUNTROWS ( Trips )
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Average trips per calendar day in the filter. Divides by days in the Date table, so a weekday that occurs five times in the month counts five times.
+	measure 'Trips per Day' = DIVIDE ( [Trips], COUNTROWS ( 'Date' ) )
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Trips per day on Monday to Friday only.
+	measure 'Weekday Trips per Day' = CALCULATE ( [Trips per Day], KEEPFILTERS ( 'Date'[Is Weekend] = FALSE () ) )
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Trips per day on Saturdays and Sundays only.
+	measure 'Weekend Trips per Day' = CALCULATE ( [Trips per Day], KEEPFILTERS ( 'Date'[Is Weekend] = TRUE () ) )
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Trips as a share of all locations in the current selection: the slicers still apply, the location filter does not.
+	measure 'Share of Trips' = DIVIDE ( [Trips], CALCULATE ( [Trips], REMOVEFILTERS ( Location ) ) )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Volume
+
+	/// Trips counted by where they ended, through the inactive drop-off relationship to Location.
+	measure 'Drop-off Trips' = CALCULATE ( [Trips], USERELATIONSHIP ( Trips[dropoff_location_id], Location[location_id] ) )
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Total charged to passengers, including fare, surcharges, tolls and tips.
+	measure Revenue = SUM ( Trips[total_amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Money
+
+	/// Revenue as a share of all locations in the current selection: the slicers still apply, the location filter does not.
+	measure 'Share of Revenue' = DIVIDE ( [Revenue], CALCULATE ( [Revenue], REMOVEFILTERS ( Location ) ) )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Money
+
+	/// Revenue per trip.
+	measure 'Average Fare' = DIVIDE ( [Revenue], [Trips] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Money
+
+	/// Tips as a share of the metered fare, on credit-card trips only: the meter does not record cash tips, so including cash trips would understate tipping.
+	measure 'Card Tip %' =
+			CALCULATE (
+			    DIVIDE ( SUM ( Trips[tip_amount] ), SUM ( Trips[fare_amount] ) ),
+			    KEEPFILTERS ( 'Payment Type'[Payment Type] = "Credit card" )
+			)
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Money
+
+	/// Trips that start or end at JFK, LaGuardia or Newark. The filter is on the two location key columns, so it combines with any other filter instead of replacing it.
+	measure 'Airport Trips' =
+			VAR AirportZones =
+			    CALCULATETABLE (
+			        VALUES ( Location[location_id] ),
+			        REMOVEFILTERS ( Location ),
+			        Location[Service Zone] IN { "Airports", "EWR" }
+			    )
+			RETURN
+			    CALCULATE (
+			        [Trips],
+			        KEEPFILTERS (
+			            FILTER (
+			                ALL ( Trips[pickup_location_id], Trips[dropoff_location_id] ),
+			                Trips[pickup_location_id] IN AirportZones || Trips[dropoff_location_id] IN AirportZones
+			            )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Airports
+
+	/// Revenue from trips that start or end at JFK, LaGuardia or Newark.
+	measure 'Airport Revenue' =
+			VAR AirportZones =
+			    CALCULATETABLE (
+			        VALUES ( Location[location_id] ),
+			        REMOVEFILTERS ( Location ),
+			        Location[Service Zone] IN { "Airports", "EWR" }
+			    )
+			RETURN
+			    CALCULATE (
+			        [Revenue],
+			        KEEPFILTERS (
+			            FILTER (
+			                ALL ( Trips[pickup_location_id], Trips[dropoff_location_id] ),
+			                Trips[pickup_location_id] IN AirportZones || Trips[dropoff_location_id] IN AirportZones
+			            )
+			        )
+			    )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Airports
+
+	/// Share of trips that are airport trips.
+	measure 'Airport Share of Trips' = DIVIDE ( [Airport Trips], [Trips] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Airports
+
+	/// Share of revenue from airport trips.
+	measure 'Airport Share of Revenue' = DIVIDE ( [Airport Revenue], [Revenue] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Airports
+
+	/// Average trip length in miles.
+	measure 'Average Trip Miles' = AVERAGE ( Trips[trip_distance_miles] )
+		formatString: #,0.0
+		displayFolder: Trip
+
+	/// Average time from pickup to drop-off, in minutes.
+	measure 'Average Trip Minutes' = AVERAGE ( Trips[trip_minutes] )
+		formatString: #,0.0
+		displayFolder: Trip
+
+	/// Average speed in miles per hour, weighted by trip time (total miles over total hours), so long trips count for their duration.
+	measure 'Average Speed mph' = DIVIDE ( SUM ( Trips[trip_distance_miles] ) * 60, SUM ( Trips[trip_minutes] ) )
+		formatString: #,0.0
+		displayFolder: Trip
+
+	column date_key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column pickup_hour
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: pickup_hour
+
+	column pickup_location_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: pickup_location_id
+
+	column dropoff_location_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dropoff_location_id
+
+	column vendor_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+	column rate_code_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: rate_code_id
+
+	column payment_type_id
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: payment_type_id
+
+	/// Trip distance in miles reported by the meter.
+	column trip_distance_miles
+		dataType: decimal
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: trip_distance_miles
+
+	/// Minutes from pickup to drop-off.
+	column trip_minutes
+		dataType: decimal
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: trip_minutes
+
+	/// Time-and-distance fare from the meter.
+	column fare_amount
+		dataType: decimal
+		isHidden
+		isAvailableInMdx: false
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		summarizeBy: none
+		sourceColumn: fare_amount
+
+	/// Tip; recorded for card payments only.
+	column tip_amount
+		dataType: decimal
+		isHidden
+		isAvailableInMdx: false
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		summarizeBy: none
+		sourceColumn: tip_amount
+
+	/// Total charged to the passenger.
+	column total_amount
+		dataType: decimal
+		isHidden
+		isAvailableInMdx: false
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		summarizeBy: none
+		sourceColumn: total_amount
+
+	partition Trips = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("fact_trip.csv"),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"date_key", Int64.Type}, {"pickup_hour", Int64.Type},
+				            {"pickup_location_id", Int64.Type}, {"dropoff_location_id", Int64.Type}, {"vendor_id", Int64.Type},
+				            {"rate_code_id", Int64.Type}, {"payment_type_id", Int64.Type},
+				            {"trip_distance_miles", Currency.Type}, {"trip_minutes", Currency.Type}, {"fare_amount", Currency.Type},
+				            {"tip_amount", Currency.Type}, {"total_amount", Currency.Type}
+				        },
+				        "en-US"
+				    ),
+				    // Only the keys and the amounts the measures use; trip_id and passenger_count stay in the CSV for SQL work.
+				    ModelColumns = Table.SelectColumns(
+				        Typed,
+				        {"date_key", "pickup_hour", "pickup_location_id", "dropoff_location_id", "vendor_id",
+				         "rate_code_id", "payment_type_id", "trip_distance_miles", "trip_minutes",
+				         "fare_amount", "tip_amount", "total_amount"}
+				    )
+				in
+				    ModelColumns
+
+	annotation PBI_ResultType = Table
+

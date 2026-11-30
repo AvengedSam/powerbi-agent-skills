@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "Flags the division in [Margin %] and rewrites it with DIVIDE",
+      "passed": true,
+      "evidence": "found: \"it. ## Fix second: Margin % (finance's margin concern) ```dax Margin % = ( SUM ( Sales[S\""
+    },
+    {
+      "text": "Flags IFERROR in [Average Price]",
+      "passed": true,
+      "evidence": "found: \"[Quantity] )`. | | `Average Price` | `IFERROR (..., 0)` hides errors and shows a price of\""
+    },
+    {
+      "text": "Says [Sales YTD] should use the date column of a marked date table, not Sales[OrderDate]",
+      "passed": true,
+      "evidence": "found: \"so. ## Fix first: Sales YTD (the YTD numbers) ```dax Sales YTD = TOTALYTD ( [Total Sale\""
+    },
+    {
+      "text": "Replaces FILTER(Product, ...) in [Red Product Sales] with a column filter",
+      "passed": true,
+      "evidence": "found: \"no quantity). | | `Red Product Sales` | `FILTER ( Product, ...)` over a whole table. | `C\""
+    },
+    {
+      "text": "Calls out EARLIER in Customer[Spend Rank]",
+      "passed": true,
+      "evidence": "found: \"date. - **Customer[Spend Rank]** uses `EARLIER` in a calculated column: slow on large cus\""
+    },
+    {
+      "text": "Shows corrected DAX for at least three measures",
+      "passed": true,
+      "evidence": "4 match(es), needed 3"
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_tokens": 109785,
+    "duration_ms": 140655,
+    "total_duration_seconds": 140.7
+  }
+}
