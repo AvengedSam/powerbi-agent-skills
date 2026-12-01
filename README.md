@@ -10,6 +10,8 @@ Three agent skills for reviewing Power BI projects saved in the PBIP format (a T
 
 ## How they work
 
+![Flowchart: you ask for a review, the agent loads the skill, the checker script lists every match with a rule ID, the agent judges the findings and writes the review. Below it, how the skills were tested: six cases run with and without the skill, graded against the same checks.](docs/images/how-it-works.png)
+
 Each skill is two parts. A Python script reads the project files and lists everything that matches a known bad pattern, with a rule ID. Then the agent reads the flagged code itself, decides which findings are real problems in this model, adds the things a script can't judge, and writes a review with fixes (corrected DAX, relationship changes, exact x and y positions).
 
 I split it this way because the two halves are good at different things. The script is cheap and gives the same answer every time, so nothing on the checklist gets skipped. The model is good at reading intent: a FILTER over a whole table is fine when it compares two columns in the same row, and a script can't know that. Every rule has a note in the skill's `references/rules.md` explaining why it matters and what the fix usually looks like.
